@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clinic Management System</title>
+    <title>RigMed</title>
     <style>
         /* Offline-safe, crisp clinical design system (no external CDN required) */
         :root {
@@ -481,6 +481,49 @@
         }
         .dx-chip:active {
             transform: scale(0.97);
+        }
+
+        /* Patient Signature Box */
+        .signature-box {
+            margin-top: 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .signature-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .signature-head h3 { font-size: 13px; font-weight: 800; color: var(--text); }
+        .signature-pad-wrap {
+            background: #fff;
+            border: 1.5px dashed var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 460px;
+        }
+        #ptSignatureCanvas {
+            display: block;
+            width: 100%;
+            height: 130px;
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .sig-thumb {
+            max-width: 84px;
+            max-height: 36px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            background: #fff;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
         }
 
         /* Dynamic Interventions Box */
@@ -1118,7 +1161,7 @@
                     <div id="brandIcon" class="brand-icon">+</div>
                     <div class="brand-text">
                         <div class="brand-title-row">
-                            <h1 id="brandTitle">CCDC 40113 Clinic Management</h1>
+                            <h1 id="brandTitle">RigMed</h1>
                             <button type="button" class="settings-icon-btn" onclick="openSettingsModal()" title="Site, Company & Logo Settings" aria-label="Site, Company & Logo Settings">&#9881;</button>
                         </div>
                         <div class="brand-sub">
@@ -1299,6 +1342,18 @@
                             <div id="interventionRows"></div>
                         </div>
 
+                        <!-- Patient Signature on Screen -->
+                        <div class="signature-box">
+                            <div class="signature-head">
+                                <h3>Patient Signature (Sign on screen) <span id="sigStatusPill" class="pill pill-warn" style="margin-left:6px;">Not signed</span></h3>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="clearSignaturePad()">Clear Signature</button>
+                            </div>
+                            <div class="signature-pad-wrap">
+                                <canvas id="ptSignatureCanvas"></canvas>
+                            </div>
+                            <span class="helper-note" style="display:block;margin-top:4px;">Use finger or mouse to sign inside the box. Saved automatically with the record &amp; PDF.</span>
+                        </div>
+
                         <div class="form-actions-bar">
                             <label id="deductStockWrap" class="deduct-label" title="Automatically subtract dispensed quantities from matching inventory items">
                                 <input type="checkbox" id="deductStockChk">
@@ -1346,6 +1401,7 @@
                                 <th>Chief complaint (diagnosis)</th>
                                 <th>Intervention (medicine)</th>
                                 <th>Dosage</th>
+                                <th style="width:96px;text-align:center;">Signature</th>
                                 <th style="width:92px;text-align:center;">Actions</th>
                             </tr>
                         </thead>
@@ -1475,7 +1531,7 @@
     </main>
 
     <footer id="appFooter" class="app-footer">
-        Clinic Management System &mdash; Offline-First (Local Storage + Pure-JS PDF 1.4 Generator)
+        RigMed &mdash; Offline-First (Local Storage + Pure-JS PDF 1.4 Generator)
     </footer>
 
     <!-- ==================== MODAL: CUSTOM ENGLISH DATE PICKER ==================== -->
@@ -1539,7 +1595,7 @@
 
                 <div class="field">
                     <label for="setCompanyName">Company / System Name</label>
-                    <input id="setCompanyName" type="text" class="input" required placeholder="e.g., CCDC Clinic Management">
+                    <input id="setCompanyName" type="text" class="input" required placeholder="e.g., RigMed">
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 90px;gap:10px;">
                     <div class="field">
@@ -1803,7 +1859,7 @@
         const LS_APP_PIN = 'ccdc40113_clinic_pin_v3';
 
         const DEFAULT_META = {
-            companyName: 'CCDC 40113 Clinic Management',
+            companyName: 'RigMed',
             iconText: '+',
             logoDataUrl: '',
             logoWidth: 0,
@@ -2006,7 +2062,12 @@
                 }
                 const parsed = JSON.parse(raw);
                 if (key === LS_META && parsed && typeof parsed === 'object') {
-                    return Object.assign({}, DEFAULT_META, parsed);
+                    const merged = Object.assign({}, DEFAULT_META, parsed);
+                    if (merged.companyName === 'CCDC 40113 Clinic Management') {
+                        merged.companyName = 'RigMed';
+                        localStorage.setItem(key, JSON.stringify(merged));
+                    }
+                    return merged;
                 }
                 return parsed;
             } catch (e) {
@@ -2295,13 +2356,16 @@
             const list = getFilteredPatients();
             const headers = [
                 'Sr', 'Patient name', 'Position (company)', 'Date & Time',
-                'Chief complaint (diagnosis)', 'Intervention (medicine)', 'Dosage'
+                'Chief complaint (diagnosis)', 'Intervention (medicine)', 'Dosage', 'Signature'
             ];
             const rows = list.map((p, idx) => {
                 const ints = Array.isArray(p.interventions) ? p.interventions : [];
                 const intCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${it.name || '-'}`).join(' | ');
                 const doseCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${formatDosage(it)}`).join(' | ');
-                return [String(idx + 1), p.name || '', p.position || '', p.timeDay || '', p.complaint || '', intCol, doseCol];
+                return [
+                    String(idx + 1), p.name || '', p.position || '', p.timeDay || '',
+                    p.complaint || '', intCol, doseCol, p.signatureDataUrl ? 'Signed' : '-'
+                ];
             });
             const showAll = document.getElementById('ptShowAll').checked;
             const periodPart = showAll ? 'All_Months' : `${MONTHS[meta.month]}_${meta.year}`;
@@ -2493,7 +2557,7 @@
 
         // ---------- 6. METADATA, BRANDING & PERIOD ----------
         function applyBranding(meta) {
-            const company = toEnDigits(meta.companyName || 'Clinic Management System');
+            const company = toEnDigits(meta.companyName || 'RigMed');
             const iconTxt = toEnDigits(meta.iconText || '+').slice(0, 3) || '+';
             document.title = company;
             document.getElementById('brandTitle').textContent = company;
@@ -2573,7 +2637,7 @@
         function saveSettingsForm(e) {
             e.preventDefault();
             const meta = loadStore(LS_META, DEFAULT_META);
-            meta.companyName = toEnDigits(document.getElementById('setCompanyName').value.trim()) || 'Clinic Management System';
+            meta.companyName = toEnDigits(document.getElementById('setCompanyName').value.trim()) || 'RigMed';
             meta.rig = toEnDigits(document.getElementById('setRig').value.trim()) || '-';
             meta.well = toEnDigits(document.getElementById('setWell').value.trim()) || '-';
             meta.iconText = toEnDigits(document.getElementById('setIconText').value.trim()).slice(0, 3) || '+';
@@ -2603,7 +2667,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Clinic_Backup_${safeFilenamePart(meta.rig)}_${safeFilenamePart(meta.well)}.json`;
+            a.download = `RigMed_Backup_${safeFilenamePart(meta.rig)}_${safeFilenamePart(meta.well)}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -2808,6 +2872,115 @@
             document.getElementById('pickerList').innerHTML = html || '<div class="empty-state">No matches found.</div>';
         }
 
+        // ---------- 12B. PATIENT SIGNATURE PAD (TOUCH / MOUSE -> JPEG FOR PDF 1.4) ----------
+        let sigCanvas = null, sigCtx = null, sigDrawing = false, sigHasInk = false;
+
+        function initSignaturePad() {
+            sigCanvas = document.getElementById('ptSignatureCanvas');
+            if (!sigCanvas) return;
+            sigCtx = sigCanvas.getContext('2d');
+
+            const ratio = Math.max(1, window.devicePixelRatio || 1);
+            const rect = sigCanvas.getBoundingClientRect();
+            const cssW = rect.width > 0 ? rect.width : 420;
+            const cssH = rect.height > 0 ? rect.height : 130;
+            sigCanvas.width = Math.round(cssW * ratio);
+            sigCanvas.height = Math.round(cssH * ratio);
+            sigCtx.scale(ratio, ratio);
+            sigCtx.fillStyle = '#FFFFFF';
+            sigCtx.fillRect(0, 0, cssW, cssH);
+            sigCtx.lineWidth = 2.2;
+            sigCtx.lineCap = 'round';
+            sigCtx.lineJoin = 'round';
+            sigCtx.strokeStyle = '#0f172a';
+
+            function getPos(ev) {
+                const r = sigCanvas.getBoundingClientRect();
+                return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+            }
+
+            sigCanvas.onpointerdown = function (ev) {
+                ev.preventDefault();
+                sigCanvas.setPointerCapture(ev.pointerId);
+                sigDrawing = true;
+                const p = getPos(ev);
+                sigCtx.beginPath();
+                sigCtx.moveTo(p.x, p.y);
+            };
+            sigCanvas.onpointermove = function (ev) {
+                if (!sigDrawing) return;
+                ev.preventDefault();
+                const p = getPos(ev);
+                sigCtx.lineTo(p.x, p.y);
+                sigCtx.stroke();
+                if (!sigHasInk) {
+                    sigHasInk = true;
+                    updateSigStatusPill(true);
+                }
+            };
+            const endDraw = function (ev) {
+                if (!sigDrawing) return;
+                sigDrawing = false;
+                try { sigCanvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+            };
+            sigCanvas.onpointerup = endDraw;
+            sigCanvas.onpointercancel = endDraw;
+        }
+
+        function updateSigStatusPill(signed) {
+            const pill = document.getElementById('sigStatusPill');
+            if (!pill) return;
+            pill.textContent = signed ? 'Signed' : 'Not signed';
+            pill.className = signed ? 'pill pill-ok' : 'pill pill-warn';
+        }
+
+        function clearSignaturePad() {
+            sigHasInk = false;
+            if (sigCanvas && sigCtx) {
+                const rect = sigCanvas.getBoundingClientRect();
+                const w = rect.width > 0 ? rect.width : 420;
+                const h = rect.height > 0 ? rect.height : 130;
+                sigCtx.fillStyle = '#FFFFFF';
+                sigCtx.fillRect(0, 0, w, h);
+            }
+            updateSigStatusPill(false);
+        }
+
+        function loadSignatureOntoPad(dataUrl) {
+            clearSignaturePad();
+            if (!dataUrl || !sigCanvas || !sigCtx) return;
+            sigHasInk = true;
+            updateSigStatusPill(true);
+            const img = new Image();
+            img.onload = function () {
+                const rect = sigCanvas.getBoundingClientRect();
+                const cw = rect.width > 0 ? rect.width : 420;
+                const ch = rect.height > 0 ? rect.height : 130;
+                sigCtx.fillStyle = '#FFFFFF';
+                sigCtx.fillRect(0, 0, cw, ch);
+                const scale = Math.min(cw / img.width, ch / img.height);
+                const dw = img.width * scale, dh = img.height * scale;
+                sigCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+            };
+            img.src = dataUrl;
+        }
+
+        function getSignaturePayload() {
+            if (!sigHasInk || !sigCanvas) {
+                return { dataUrl: '', width: 0, height: 0 };
+            }
+            const outW = 240;
+            const outH = 80;
+            const tmp = document.createElement('canvas');
+            tmp.width = outW;
+            tmp.height = outH;
+            const tctx = tmp.getContext('2d');
+            tctx.fillStyle = '#FFFFFF';
+            tctx.fillRect(0, 0, outW, outH);
+            tctx.drawImage(sigCanvas, 0, 0, outW, outH);
+            return { dataUrl: tmp.toDataURL('image/jpeg', 0.85), width: outW, height: outH };
+        }
+
         // ---------- 13. PATIENTS CRUD & STOCK DEDUCTION ----------
         function resetPatientForm() {
             document.getElementById('patientForm').reset();
@@ -2819,6 +2992,7 @@
             const c = document.getElementById('interventionRows');
             c.innerHTML = '';
             addInterventionRow();
+            clearSignaturePad();
         }
 
         function deductMatchingStock(interventions) {
@@ -2871,6 +3045,7 @@
             const hhmm = toEnDigits(document.getElementById('ptTime').value.trim());
             const parts = isoDate.split('-').map(Number);
             const interventions = collectInterventions();
+            const sig = getSignaturePayload();
 
             const record = {
                 id: editingId || ('pt_' + Date.now()),
@@ -2883,7 +3058,10 @@
                 name: toEnDigits(document.getElementById('ptName').value.trim()),
                 position: toEnDigits(document.getElementById('ptPosition').value.trim()),
                 complaint: toEnDigits(document.getElementById('ptComplaint').value.trim()),
-                interventions
+                interventions,
+                signatureDataUrl: sig.dataUrl,
+                signatureWidth: sig.width,
+                signatureHeight: sig.height
             };
 
             const pts = loadStore(LS_PATIENTS, []);
@@ -2920,6 +3098,7 @@
             const list = Array.isArray(p.interventions) && p.interventions.length ? p.interventions : [];
             if (list.length) list.forEach(it => addInterventionRow(it.name || '', it.qty || '', it.unit || '', it.freq || ''));
             else addInterventionRow();
+            loadSignatureOntoPad(p.signatureDataUrl || '');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2975,13 +3154,16 @@
             document.getElementById('badgePatients').textContent = toEnDigits(list.length);
             const tbody = document.getElementById('patientsTbody');
             if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No patient encounters recorded for this month yet.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No patient encounters recorded for this month yet.</td></tr>';
                 return;
             }
             tbody.innerHTML = list.map((p, idx) => {
                 const ints = Array.isArray(p.interventions) ? p.interventions : [];
                 const intHtml = ints.length ? ints.map((it, n) => `<div class="stack-line"><span class="stack-idx num">${ints.length > 1 ? (n + 1) + '.' : '&bull;'}</span>${escHtml(toEnDigits(it.name))}</div>`).join('') : '<span style="color:var(--text-soft);">-</span>';
                 const doseHtml = ints.length ? ints.map((it, n) => `<div class="stack-line num"><span class="stack-idx">${ints.length > 1 ? (n + 1) + '.' : '&bull;'}</span>${escHtml(formatDosage(it))}</div>`).join('') : '<span style="color:var(--text-soft);">-</span>';
+                const sigCell = p.signatureDataUrl
+                    ? `<img src="${p.signatureDataUrl}" alt="Signature" class="sig-thumb">`
+                    : '<span style="color:var(--text-soft);">-</span>';
                 return `
                     <tr>
                         <td style="text-align:center;font-weight:700;" class="num">${toEnDigits(idx + 1)}</td>
@@ -2991,6 +3173,7 @@
                         <td>${escHtml(toEnDigits(p.complaint))}</td>
                         <td style="color:var(--blue);font-weight:600;">${intHtml}</td>
                         <td style="white-space:nowrap;font-weight:600;">${doseHtml}</td>
+                        <td style="text-align:center;">${sigCell}</td>
                         <td style="text-align:center;white-space:nowrap;">
                             <button type="button" class="btn btn-outline btn-icon" onclick="editPatient('${p.id}')" title="Edit">&#9998;</button>
                             <button type="button" class="btn btn-danger-soft btn-icon" onclick="deletePatient('${p.id}')" title="Delete">&times;</button>
@@ -3231,7 +3414,7 @@
             showToast('Defaults restored');
         }
 
-        // ---------- 16. 100% OFFLINE PURE-JS PDF 1.4 GENERATOR (WITH JPEG LOGO) ----------
+        // ---------- 16. 100% OFFLINE PURE-JS PDF 1.4 GENERATOR (WITH JPEG LOGO & SIGNATURES) ----------
         function pdfSafeText(str) {
             return toEnDigits(String(str === null || str === undefined ? '' : str))
                 .replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
@@ -3289,6 +3472,16 @@
             const meta = options.meta;
             const logoBytes = meta.logoDataUrl ? dataUrlToBinaryBytes(meta.logoDataUrl) : null;
             const hasLogo = !!(logoBytes && meta.logoWidth > 0 && meta.logoHeight > 0);
+
+            const extraImages = [];
+            function registerExtraImage(imgObj) {
+                if (!imgObj || !imgObj.dataUrl) return null;
+                const bytes = dataUrlToBinaryBytes(imgObj.dataUrl);
+                if (!bytes || !imgObj.width || !imgObj.height) return null;
+                const refName = '/ImS' + (extraImages.length + 1);
+                extraImages.push({ refName, bytes, width: imgObj.width, height: imgObj.height, objId: 0 });
+                return { refName, width: imgObj.width, height: imgObj.height };
+            }
 
             const pages = [];
             let cmds = [];
@@ -3357,19 +3550,35 @@
             startNewPage();
 
             const footerReserve = 70;
-            options.rows.forEach(rowCells => {
+            options.rows.forEach((rowCells, rowIdx) => {
                 const wrapped = cols.map((c, idx) => wrapCellText(rowCells[idx] || '', c.w - padX * 2, fontSize, false));
                 const maxLines = Math.max(1, ...wrapped.map(lines => lines.length));
-                const rowH = Math.max(18, maxLines * lineH + padY * 2);
+                const hasRowImg = !!(options.rowImages && options.rowImages[rowIdx] && options.rowImages[rowIdx].some(Boolean));
+                const minRowH = hasRowImg ? 30 : 18;
+                const rowH = Math.max(minRowH, maxLines * lineH + padY * 2);
                 if (curY + rowH > pageH - footerReserve) startNewPage();
                 let x = margin;
                 cols.forEach((c, idx) => {
                     drawRect(x, curY, c.w, rowH, null, [0.28, 0.33, 0.41], 0.45);
-                    wrapped[idx].forEach((ln, li) => {
-                        const ty = curY + padY + fontSize + li * lineH;
-                        const tx = c.align === 'center' ? x + c.w / 2 : x + padX;
-                        drawText(ln, tx, ty, fontSize, c.bold || false, c.align || 'left');
-                    });
+                    const cellImg = options.rowImages && options.rowImages[rowIdx] && options.rowImages[rowIdx][idx];
+                    if (cellImg) {
+                        const reg = registerExtraImage(cellImg);
+                        if (reg) {
+                            const maxW = c.w - 6;
+                            const maxH = rowH - 6;
+                            const scale = Math.min(maxW / reg.width, maxH / reg.height);
+                            const iw = reg.width * scale, ih = reg.height * scale;
+                            const ix = x + (c.w - iw) / 2;
+                            const iy = pageH - (curY + rowH) + (rowH - ih) / 2;
+                            cmds.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${ix.toFixed(2)} ${iy.toFixed(2)} cm ${reg.refName} Do Q`);
+                        }
+                    } else {
+                        wrapped[idx].forEach((ln, li) => {
+                            const ty = curY + padY + fontSize + li * lineH;
+                            const tx = c.align === 'center' ? x + c.w / 2 : x + padX;
+                            drawText(ln, tx, ty, fontSize, c.bold || false, c.align || 'left');
+                        });
+                    }
                     x += c.w;
                 });
                 curY += rowH;
@@ -3417,6 +3626,18 @@
                 logoBytes
             ) : 0;
 
+            extraImages.forEach(ei => {
+                ei.objId = addImgObj(
+                    `<< /Type /XObject /Subtype /Image /Width ${ei.width} /Height ${ei.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${ei.bytes.length} >>\nstream\n`,
+                    ei.bytes
+                );
+            });
+
+            const xobjEntries = [];
+            if (hasLogo) xobjEntries.push(`/Im1 ${imgId} 0 R`);
+            extraImages.forEach(ei => xobjEntries.push(`${ei.refName} ${ei.objId} 0 R`));
+            const xobjPart = xobjEntries.length ? ` /XObject << ${xobjEntries.join(' ')} >>` : '';
+
             const totalPages = pages.length;
             const pageIds = [];
             pages.forEach((rawStream, i) => {
@@ -3424,7 +3645,6 @@
                 const tx = pageW - margin - approxTextWidth(label, 7.5, false);
                 const stream = rawStream + `\nBT /F1 7.5 Tf 0.4 0.45 0.55 rg 1 0 0 1 ${tx.toFixed(2)} 14.00 Tm (${pdfEscape(label)}) Tj ET`;
                 const contentId = addStrObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-                const xobjPart = hasLogo ? ` /XObject << /Im1 ${imgId} 0 R >>` : '';
                 const pageId = addStrObj(
                     `<< /Type /Page /Parent PAGES_REF /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] ` +
                     `/Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >>${xobjPart} >> ` +
@@ -3505,9 +3725,13 @@
                     const ints = Array.isArray(p.interventions) ? p.interventions : [];
                     const intCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${it.name || '-'}`).join('\n');
                     const doseCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${formatDosage(it)}`).join('\n');
-                    return [String(idx + 1), p.name || '', p.position || '', p.timeDay || '', p.complaint || '', intCol || '', doseCol || ''];
+                    return [String(idx + 1), p.name || '', p.position || '', p.timeDay || '', p.complaint || '', intCol || '', doseCol || '', ''];
                 })
-                : Array.from({ length: 12 }, (_, i) => [String(i + 1), '', '', '', '', '', '']);
+                : Array.from({ length: 12 }, (_, i) => [String(i + 1), '', '', '', '', '', '', '']);
+
+            const rowImages = list.length
+                ? list.map(p => [null, null, null, null, null, null, null, p.signatureDataUrl ? { dataUrl: p.signatureDataUrl, width: p.signatureWidth || 240, height: p.signatureHeight || 80 } : null])
+                : [];
 
             const blob = buildPdfDocument({
                 landscape: true,
@@ -3515,15 +3739,17 @@
                 meta,
                 fontSize: 8.5,
                 columns: [
-                    { header: 'Sr', width: 5, align: 'center' },
-                    { header: 'Patient name', width: 17 },
-                    { header: 'Position (company)', width: 15 },
-                    { header: 'Date & Time', width: 15, align: 'center' },
-                    { header: 'Chief complaint (diagnosis)', width: 18 },
-                    { header: 'Intervention (medicine)', width: 18 },
-                    { header: 'Dosage', width: 12 }
+                    { header: 'Sr', width: 4, align: 'center' },
+                    { header: 'Patient name', width: 15 },
+                    { header: 'Position (company)', width: 13 },
+                    { header: 'Date & Time', width: 14, align: 'center' },
+                    { header: 'Chief complaint (diagnosis)', width: 16 },
+                    { header: 'Intervention (medicine)', width: 16 },
+                    { header: 'Dosage', width: 11 },
+                    { header: 'Signature', width: 11, align: 'center' }
                 ],
-                rows
+                rows,
+                rowImages
             });
             presentPdf(blob, `${safeFilenamePart(meta.rig)}_Daily_Patients_${MONTHS[meta.month]}_${meta.year}.pdf`);
         }
@@ -3593,6 +3819,7 @@
 
             setNowDateTime();
             addInterventionRow();
+            initSignaturePad();
             renderAll();
 
             if (getPinConfig().enabled) {
