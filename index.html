@@ -762,6 +762,41 @@
         }
 
         /* Approval Footer Card */
+        .approval-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .approval-sig-box {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 6px;
+        }
+        .approval-sig-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .approval-sig-wrap {
+            background: #fff;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .approval-sig-canvas {
+            display: block;
+            width: 100%;
+            height: 76px;
+            touch-action: none;
+            cursor: crosshair;
+        }
         .approval-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1292,41 +1327,78 @@
                             </div>
                             <div class="field col-12">
                                 <label for="ptComplaint">Chief complaint (diagnosis) *</label>
-                                <div class="dx-chips" aria-label="Quick diagnosis templates">
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Headache')">+ Headache</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Heat Exhaustion')">+ Heat Exhaustion</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Minor Wound')">+ Minor Wound</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Muscle Strain')">+ Muscle Strain</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Gastritis')">+ Gastritis</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Flu/Cold')">+ Flu/Cold</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Low Back Pain')">+ Low Back Pain</button>
-                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Eye Irritation')">+ Eye Irritation</button>
+                                <div class="int-name-wrap">
+                                    <input id="ptComplaint" type="text" list="clinicalTermsList" class="input" required placeholder="Search or type diagnosis...">
+                                    <button type="button" class="int-pick-btn" onclick="openDiagnosisPickerModal()" title="Choose diagnosis">&#9662;</button>
                                 </div>
-                                <input id="ptComplaint" type="text" list="clinicalTermsList" class="input" required placeholder="Select a quick template or type diagnosis...">
                                 <datalist id="clinicalTermsList">
-                                    <option value="Odontalgia">
-                                    <option value="Gonalgia">
-                                    <option value="Ocular foreign body (dust)">
-                                    <option value="Ocular irritation (dust)">
-                                    <option value="Acute otitis media">
-                                    <option value="Acute pharyngitis">
-                                    <option value="Palmar laceration">
-                                    <option value="Hand laceration">
-                                    <option value="Chemical exposure (eye)">
-                                    <option value="Chemical exposure (skin)">
-                                    <option value="Nausea &amp; vomiting (N&amp;V)">
-                                    <option value="Gingival swelling">
-                                    <option value="Low back pain">
-                                    <option value="Acute periscapular muscle spasm">
-                                    <option value="Headache">
-                                    <option value="Heat Exhaustion">
-                                    <option value="Minor Wound">
-                                    <option value="Muscle Strain">
-                                    <option value="Gastritis">
-                                    <option value="Flu/Cold">
-                                    <option value="Hypertension follow-up">
-                                    <option value="URI / Common cold">
-                                    <option value="Wound dressing follow-up">
+                                    <option value="Cold &amp; Flu - Common Cold and Influenza">
+                                    <option value="BP Check - Blood Pressure Check">
+                                    <option value="HA - Headache">
+                                    <option value="LBP - Low Back Pain">
+                                    <option value="URTI - Upper Respiratory Tract Infection">
+                                    <option value="Muscle Spasm - Muscle Spasm">
+                                    <option value="Gastritis - Gastritis">
+                                    <option value="Pharyngitis - Sore Throat / Pharyngitis">
+                                    <option value="Cough - Acute Cough">
+                                    <option value="Myalgia - Muscle Pain">
+                                    <option value="Abd. Pain - Abdominal Pain">
+                                    <option value="GERD - Gastroesophageal Reflux Disease">
+                                    <option value="Wound Dressing - Wound Dressing">
+                                    <option value="RBS / FBS - Blood Sugar Check">
+                                    <option value="Arthralgia - Joint Pain">
+                                    <option value="Abrasion - Superficial Scrape">
+                                    <option value="Tonsillitis - Tonsillitis">
+                                    <option value="Fever - Pyrexia / Fever">
+                                    <option value="AGE - Acute Gastroenteritis">
+                                    <option value="Diarrhea - Diarrhea">
+                                    <option value="HTN - Hypertension">
+                                    <option value="Contusion - Bruise / Contusion">
+                                    <option value="Neck Pain - Cervicalgia">
+                                    <option value="Toothache - Dental Pain">
+                                    <option value="Sprain - Sprain">
+                                    <option value="Strain - Strain">
+                                    <option value="Laceration - Cut Wound">
+                                    <option value="Vertigo - Dizziness / Vertigo">
+                                    <option value="Nausea - Nausea">
+                                    <option value="Vomiting - Vomiting">
+                                    <option value="AR - Allergic Rhinitis">
+                                    <option value="Conjunctivitis - Eye Inflammation">
+                                    <option value="Urticaria - Hives / Urticaria">
+                                    <option value="Migraine - Migraine">
+                                    <option value="Fatigue - General Fatigue">
+                                    <option value="Dehydration - Dehydration">
+                                    <option value="HE - Heat Exhaustion">
+                                    <option value="IBS - Irritable Bowel Syndrome">
+                                    <option value="Med. Consult - Medical Consultation">
+                                    <option value="F/U - Follow-up Visit">
+                                    <option value="Med. Refill - Medication Refill">
+                                    <option value="FTW - Fit-to-Work Assessment">
+                                    <option value="CD - Contact Dermatitis">
+                                    <option value="Thermal Burn - Thermal Burn">
+                                    <option value="Puncture Wound - Puncture Wound">
+                                    <option value="FB Eye - Foreign Body in Eye">
+                                    <option value="Suture Removal - Suture Removal">
+                                    <option value="Hemorrhoids - Hemorrhoids (Piles)">
+                                    <option value="Tinea - Fungal Infection">
+                                    <option value="Abscess - Skin Abscess / Boil">
+                                    <option value="Insect Bite - Insect Bite">
+                                    <option value="Dental Abscess - Gum / Dental Abscess">
+                                    <option value="Vit B12 Def. - Vitamin B12 Deficiency">
+                                    <option value="Renal Colic - Renal Colic">
+                                    <option value="Epistaxis - Nosebleed">
+                                    <option value="Asthma - Asthma / Bronchospasm">
+                                    <option value="Hypotension - Low Blood Pressure">
+                                    <option value="Hyperglycemia - High Blood Sugar">
+                                    <option value="Hypoglycemia - Low Blood Sugar">
+                                    <option value="Chemical Burn - Chemical Burn">
+                                    <option value="Fx - Fracture">
+                                    <option value="Dislocation - Dislocation">
+                                    <option value="CP - Chest Pain">
+                                    <option value="Scorpion Sting - Scorpion Sting">
+                                    <option value="Snake Bite - Snake Bite">
+                                    <option value="Referral - Referral">
+                                    <option value="Medevac - Medical Evacuation">
                                 </datalist>
                             </div>
                         </div>
@@ -1354,11 +1426,7 @@
                             <span class="helper-note" style="display:block;margin-top:4px;">Use finger or mouse to sign inside the box. Saved automatically with the record &amp; PDF.</span>
                         </div>
 
-                        <div class="form-actions-bar">
-                            <label id="deductStockWrap" class="deduct-label" title="Automatically subtract dispensed quantities from matching inventory items">
-                                <input type="checkbox" id="deductStockChk">
-                                <span>Deduct matching Qty from stock</span>
-                            </label>
+                        <div class="form-actions-bar" style="justify-content:flex-end;">
                             <div class="form-actions">
                                 <button type="button" class="btn btn-outline" onclick="resetPatientForm()">Clear</button>
                                 <button type="submit" id="patientSubmitBtn" class="btn btn-blue">Add Entry</button>
@@ -1514,17 +1582,50 @@
         <!-- Editable Approval Footer Fields (Blank by Default) -->
         <section class="card" aria-label="Approval fields">
             <div class="approval-grid">
-                <div class="field">
-                    <label for="metaPreparedBy">Prepared By</label>
-                    <input id="metaPreparedBy" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                <div class="approval-item">
+                    <div class="field">
+                        <label for="metaPreparedBy">Prepared By</label>
+                        <input id="metaPreparedBy" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                    </div>
+                    <div class="approval-sig-box">
+                        <div class="approval-sig-head">
+                            <span>Electronic Signature</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:2px 7px;font-size:11px;" onclick="clearApprovalSig('preparedBy')">Clear</button>
+                        </div>
+                        <div class="approval-sig-wrap">
+                            <canvas id="sigPreparedByCanvas" class="approval-sig-canvas"></canvas>
+                        </div>
+                    </div>
                 </div>
-                <div class="field">
-                    <label for="metaHse">Reviewed By: HSE Officer</label>
-                    <input id="metaHse" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                <div class="approval-item">
+                    <div class="field">
+                        <label for="metaHse">Reviewed By: HSE Officer</label>
+                        <input id="metaHse" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                    </div>
+                    <div class="approval-sig-box">
+                        <div class="approval-sig-head">
+                            <span>Electronic Signature</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:2px 7px;font-size:11px;" onclick="clearApprovalSig('hseOfficer')">Clear</button>
+                        </div>
+                        <div class="approval-sig-wrap">
+                            <canvas id="sigHseCanvas" class="approval-sig-canvas"></canvas>
+                        </div>
+                    </div>
                 </div>
-                <div class="field">
-                    <label for="metaRigManager">Rig Manager</label>
-                    <input id="metaRigManager" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                <div class="approval-item">
+                    <div class="field">
+                        <label for="metaRigManager">Rig Manager</label>
+                        <input id="metaRigManager" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                    </div>
+                    <div class="approval-sig-box">
+                        <div class="approval-sig-head">
+                            <span>Electronic Signature</span>
+                            <button type="button" class="btn btn-outline btn-sm no-print" style="padding:2px 7px;font-size:11px;" onclick="clearApprovalSig('rigManager')">Clear</button>
+                        </div>
+                        <div class="approval-sig-wrap">
+                            <canvas id="sigRigManagerCanvas" class="approval-sig-canvas"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1671,6 +1772,20 @@
             <div class="modal-body">
                 <input id="pickerSearch" type="text" class="input" placeholder="Type to search medicines, equipment, or procedures..." oninput="renderPickerList()">
                 <div id="pickerList" style="max-height:55vh;overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SEARCHABLE DIAGNOSIS PICKER ==================== -->
+    <div id="dxPickerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dxPickerModalTitle">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="dxPickerModalTitle">Select Chief Complaint (Diagnosis)</h3>
+                <button type="button" class="modal-close" onclick="closeDiagnosisPickerModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input id="dxPickerSearch" type="text" class="input" placeholder="Type to search diagnoses..." oninput="renderDiagnosisPickerList()">
+                <div id="dxPickerList" style="max-height:55vh;overflow-y:auto;"></div>
             </div>
         </div>
     </div>
@@ -1842,6 +1957,100 @@
             'Bottle', 'Procedure', 'Other'
         ];
         const FREQ_OPTIONS = ['STAT', 'OD', 'BD', 'TDS', 'QID', 'PRN', 'IM STAT', 'IV STAT', 'x3 days', 'x5 days'];
+        const DIAGNOSIS_LIST = [
+            "Cold & Flu - Common Cold and Influenza",
+            "BP Check - Blood Pressure Check",
+            "HA - Headache",
+            "LBP - Low Back Pain",
+            "URTI - Upper Respiratory Tract Infection",
+            "Muscle Spasm - Muscle Spasm",
+            "Gastritis - Gastritis",
+            "Pharyngitis - Sore Throat / Pharyngitis",
+            "Cough - Acute Cough",
+            "Myalgia - Muscle Pain",
+            "Abd. Pain - Abdominal Pain",
+            "GERD - Gastroesophageal Reflux Disease",
+            "Wound Dressing - Wound Dressing",
+            "RBS / FBS - Blood Sugar Check",
+            "Arthralgia - Joint Pain",
+            "Abrasion - Superficial Scrape",
+            "Tonsillitis - Tonsillitis",
+            "Fever - Pyrexia / Fever",
+            "AGE - Acute Gastroenteritis",
+            "Diarrhea - Diarrhea",
+            "HTN - Hypertension",
+            "Contusion - Bruise / Contusion",
+            "Neck Pain - Cervicalgia",
+            "Toothache - Dental Pain",
+            "Sprain - Sprain",
+            "Strain - Strain",
+            "Laceration - Cut Wound",
+            "Vertigo - Dizziness / Vertigo",
+            "Nausea - Nausea",
+            "Vomiting - Vomiting",
+            "AR - Allergic Rhinitis",
+            "Conjunctivitis - Eye Inflammation",
+            "Urticaria - Hives / Urticaria",
+            "Migraine - Migraine",
+            "Fatigue - General Fatigue",
+            "Dehydration - Dehydration",
+            "HE - Heat Exhaustion",
+            "IBS - Irritable Bowel Syndrome",
+            "Med. Consult - Medical Consultation",
+            "F/U - Follow-up Visit",
+            "Med. Refill - Medication Refill",
+            "FTW - Fit-to-Work Assessment",
+            "CD - Contact Dermatitis",
+            "Thermal Burn - Thermal Burn",
+            "Puncture Wound - Puncture Wound",
+            "FB Eye - Foreign Body in Eye",
+            "Suture Removal - Suture Removal",
+            "Hemorrhoids - Hemorrhoids (Piles)",
+            "Tinea - Fungal Infection",
+            "Abscess - Skin Abscess / Boil",
+            "Insect Bite - Insect Bite",
+            "Dental Abscess - Gum / Dental Abscess",
+            "Vit B12 Def. - Vitamin B12 Deficiency",
+            "Renal Colic - Renal Colic",
+            "Epistaxis - Nosebleed",
+            "Asthma - Asthma / Bronchospasm",
+            "Hypotension - Low Blood Pressure",
+            "Hyperglycemia - High Blood Sugar",
+            "Hypoglycemia - Low Blood Sugar",
+            "Chemical Burn - Chemical Burn",
+            "Fx - Fracture",
+            "Dislocation - Dislocation",
+            "CP - Chest Pain",
+            "Scorpion Sting - Scorpion Sting",
+            "Snake Bite - Snake Bite",
+            "Referral - Referral",
+            "Medevac - Medical Evacuation"
+];
+
+        function openDiagnosisPickerModal() {
+            document.getElementById('dxPickerSearch').value = '';
+            renderDiagnosisPickerList();
+            document.getElementById('dxPickerModal').classList.add('open');
+            setTimeout(() => document.getElementById('dxPickerSearch').focus(), 50);
+        }
+        function closeDiagnosisPickerModal() {
+            document.getElementById('dxPickerModal').classList.remove('open');
+        }
+        function pickDiagnosis(dx) {
+            const input = document.getElementById('ptComplaint');
+            if (input) input.value = dx;
+            closeDiagnosisPickerModal();
+        }
+        function renderDiagnosisPickerList() {
+            const q = toEnDigits(document.getElementById('dxPickerSearch').value).trim().toLowerCase();
+            const list = DIAGNOSIS_LIST.filter(d => !q || d.toLowerCase().includes(q));
+            const html = list.map(d => {
+                const safeArg = escHtml(d).replace(/'/g, '&#39;');
+                return `<button type="button" class="picker-item" onclick="pickDiagnosis('${safeArg}')"><span><b>${escHtml(d)}</b></span></button>`;
+            }).join('');
+            document.getElementById('dxPickerList').innerHTML = html || '<div class="empty-state">No matches found.</div>';
+        }
+
         const COMMON_PROCEDURES = [
             'Ocular irrigation (NS 0.9%)', 'Chemical eye irrigation', 'Chemical skin irrigation',
             'Wound cleaning & dressing', 'Dressing change', 'Suturing', 'Suture removal',
@@ -1871,7 +2080,16 @@
             reportDate: '17/12/2026',
             preparedBy: '',
             hseOfficer: '',
-            rigManager: ''
+            rigManager: '',
+            preparedBySig: '',
+            preparedBySigW: 0,
+            preparedBySigH: 0,
+            hseOfficerSig: '',
+            hseOfficerSigW: 0,
+            hseOfficerSigH: 0,
+            rigManagerSig: '',
+            rigManagerSigW: 0,
+            rigManagerSigH: 0
         };
 
         const DEFAULT_MEDICINES = [
@@ -2981,13 +3199,137 @@
             return { dataUrl: tmp.toDataURL('image/jpeg', 0.85), width: outW, height: outH };
         }
 
+
+        // ---------- 12C. APPROVAL ELECTRONIC SIGNATURES (PREPARED BY, HSE, RIG MANAGER) ----------
+        const APPROVAL_SIG_MAP = {
+            preparedBy: { canvasId: 'sigPreparedByCanvas', dataKey: 'preparedBySig', wKey: 'preparedBySigW', hKey: 'preparedBySigH' },
+            hseOfficer: { canvasId: 'sigHseCanvas', dataKey: 'hseOfficerSig', wKey: 'hseOfficerSigW', hKey: 'hseOfficerSigH' },
+            rigManager: { canvasId: 'sigRigManagerCanvas', dataKey: 'rigManagerSig', wKey: 'rigManagerSigW', hKey: 'rigManagerSigH' }
+        };
+        const approvalSigState = {};
+
+        function initApprovalSignaturePads() {
+            Object.keys(APPROVAL_SIG_MAP).forEach(key => {
+                const cfg = APPROVAL_SIG_MAP[key];
+                const canvas = document.getElementById(cfg.canvasId);
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const ratio = Math.max(1, window.devicePixelRatio || 1);
+                const rect = canvas.getBoundingClientRect();
+                const cssW = rect.width > 0 ? rect.width : 280;
+                const cssH = rect.height > 0 ? rect.height : 76;
+                canvas.width = Math.round(cssW * ratio);
+                canvas.height = Math.round(cssH * ratio);
+                ctx.scale(ratio, ratio);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, cssW, cssH);
+                ctx.lineWidth = 2.0;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#0f172a';
+
+                approvalSigState[key] = { canvas, ctx, drawing: false, hasInk: false, cssW, cssH };
+
+                function getPos(ev) {
+                    const r = canvas.getBoundingClientRect();
+                    return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+                }
+
+                canvas.onpointerdown = function (ev) {
+                    ev.preventDefault();
+                    canvas.setPointerCapture(ev.pointerId);
+                    approvalSigState[key].drawing = true;
+                    const p = getPos(ev);
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                };
+                canvas.onpointermove = function (ev) {
+                    if (!approvalSigState[key].drawing) return;
+                    ev.preventDefault();
+                    const p = getPos(ev);
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                    approvalSigState[key].hasInk = true;
+                };
+                const endDraw = function (ev) {
+                    if (!approvalSigState[key].drawing) return;
+                    approvalSigState[key].drawing = false;
+                    try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+                    if (approvalSigState[key].hasInk) saveApprovalSig(key);
+                };
+                canvas.onpointerup = endDraw;
+                canvas.onpointercancel = endDraw;
+            });
+            loadApprovalSignaturesFromMeta();
+        }
+
+        function saveApprovalSig(key) {
+            const cfg = APPROVAL_SIG_MAP[key];
+            const st = approvalSigState[key];
+            if (!cfg || !st) return;
+            const meta = loadStore(LS_META, DEFAULT_META);
+            if (!st.hasInk) {
+                meta[cfg.dataKey] = '';
+                meta[cfg.wKey] = 0;
+                meta[cfg.hKey] = 0;
+            } else {
+                const outW = 240;
+                const outH = 80;
+                const tmp = document.createElement('canvas');
+                tmp.width = outW;
+                tmp.height = outH;
+                const tctx = tmp.getContext('2d');
+                tctx.fillStyle = '#FFFFFF';
+                tctx.fillRect(0, 0, outW, outH);
+                tctx.drawImage(st.canvas, 0, 0, outW, outH);
+                meta[cfg.dataKey] = tmp.toDataURL('image/jpeg', 0.85);
+                meta[cfg.wKey] = outW;
+                meta[cfg.hKey] = outH;
+            }
+            saveStore(LS_META, meta);
+        }
+
+        function clearApprovalSig(key) {
+            const st = approvalSigState[key];
+            if (st) {
+                st.hasInk = false;
+                st.ctx.fillStyle = '#FFFFFF';
+                st.ctx.fillRect(0, 0, st.cssW, st.cssH);
+            }
+            saveApprovalSig(key);
+        }
+
+        function loadApprovalSignaturesFromMeta() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            Object.keys(APPROVAL_SIG_MAP).forEach(key => {
+                const cfg = APPROVAL_SIG_MAP[key];
+                const st = approvalSigState[key];
+                if (!st) return;
+                st.ctx.fillStyle = '#FFFFFF';
+                st.ctx.fillRect(0, 0, st.cssW, st.cssH);
+                st.hasInk = false;
+                const dataUrl = meta[cfg.dataKey];
+                if (!dataUrl) return;
+                const img = new Image();
+                img.onload = function () {
+                    st.ctx.fillStyle = '#FFFFFF';
+                    st.ctx.fillRect(0, 0, st.cssW, st.cssH);
+                    const scale = Math.min(st.cssW / img.width, st.cssH / img.height);
+                    const dw = img.width * scale, dh = img.height * scale;
+                    st.ctx.drawImage(img, (st.cssW - dw) / 2, (st.cssH - dh) / 2, dw, dh);
+                    st.hasInk = true;
+                };
+                img.src = dataUrl;
+            });
+        }
+
         // ---------- 13. PATIENTS CRUD & STOCK DEDUCTION ----------
         function resetPatientForm() {
             document.getElementById('patientForm').reset();
             document.getElementById('editingPatientId').value = '';
             document.getElementById('patientFormTitle').textContent = 'Add Patient Encounter';
             document.getElementById('patientSubmitBtn').textContent = 'Add Entry';
-            document.getElementById('deductStockWrap').classList.remove('hidden');
+            /* deductStockWrap removed */
             setNowDateTime();
             const c = document.getElementById('interventionRows');
             c.innerHTML = '';
@@ -3071,9 +3413,7 @@
                 showToast('Patient entry updated');
             } else {
                 pts.push(record);
-                const doDeduct = document.getElementById('deductStockChk').checked;
-                const dCount = doDeduct ? deductMatchingStock(interventions) : 0;
-                showToast(dCount ? `Patient added & ${dCount} stock item(s) updated` : 'Patient entry added');
+                showToast('Patient entry added');
             }
             saveStore(LS_PATIENTS, pts);
             resetPatientForm();
@@ -3087,7 +3427,7 @@
             document.getElementById('editingPatientId').value = p.id;
             document.getElementById('patientFormTitle').textContent = 'Edit Patient Encounter';
             document.getElementById('patientSubmitBtn').textContent = 'Save Changes';
-            document.getElementById('deductStockWrap').classList.add('hidden');
+            /* deductStockWrap removed */
             document.getElementById('ptName').value = toEnDigits(p.name);
             document.getElementById('ptPosition').value = toEnDigits(p.position);
             document.getElementById('ptDate').value = toEnDigits(p.displayDate || isoToDisplayDate(p.isoDate || ''));
@@ -3411,6 +3751,7 @@
             closeResetModal();
             resetPatientForm();
             renderAll();
+            loadApprovalSignaturesFromMeta();
             showToast('Defaults restored');
         }
 
@@ -3587,15 +3928,27 @@
             let fy = Math.max(curY + 22, pageH - 58);
             if (fy > pageH - 36) { pages.push(cmds.join('\n')); cmds = []; fy = margin + 30; }
             const sigCols = [
-                { label: 'Prepared By:', val: meta.preparedBy || '' },
-                { label: 'Reviewed By: HSE Officer', val: meta.hseOfficer || '' },
-                { label: 'Rig Manager:', val: meta.rigManager || '' }
+                { label: 'Prepared By:', val: meta.preparedBy || '', sigDataUrl: meta.preparedBySig || '', sigW: meta.preparedBySigW || 240, sigH: meta.preparedBySigH || 80 },
+                { label: 'Reviewed By: HSE Officer', val: meta.hseOfficer || '', sigDataUrl: meta.hseOfficerSig || '', sigW: meta.hseOfficerSigW || 240, sigH: meta.hseOfficerSigH || 80 },
+                { label: 'Rig Manager:', val: meta.rigManager || '', sigDataUrl: meta.rigManagerSig || '', sigW: meta.rigManagerSigW || 240, sigH: meta.rigManagerSigH || 80 }
             ];
             const sigW = contentW / 3;
             sigCols.forEach((sc, i) => {
                 const sx = margin + i * sigW;
                 drawText(sc.label, sx, fy, 9, true, 'left');
                 if (sc.val) drawText(sc.val, sx, fy + 14, 9, false, 'left');
+                if (sc.sigDataUrl) {
+                    const reg = registerExtraImage({ dataUrl: sc.sigDataUrl, width: sc.sigW, height: sc.sigH });
+                    if (reg) {
+                        const maxSW = 76;
+                        const maxSH = 24;
+                        const sScale = Math.min(maxSW / reg.width, maxSH / reg.height);
+                        const iw = reg.width * sScale, ih = reg.height * sScale;
+                        const ix = sx + sigW - 22 - iw;
+                        const iy = pageH - (fy + 19);
+                        cmds.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${ix.toFixed(2)} ${iy.toFixed(2)} cm ${reg.refName} Do Q`);
+                    }
+                }
                 drawLine(sx, fy + 20, sx + sigW - 22, fy + 20, [0.39, 0.45, 0.55], 0.6);
             });
             pages.push(cmds.join('\n'));
@@ -3820,6 +4173,7 @@
             setNowDateTime();
             addInterventionRow();
             initSignaturePad();
+            initApprovalSignaturePads();
             renderAll();
 
             if (getPinConfig().enabled) {
