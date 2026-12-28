@@ -1,0 +1,3604 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Management System</title>
+    <style>
+        /* Offline-safe, crisp clinical design system (no external CDN required) */
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-soft: #64748b;
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --primary-soft: #f0fdfa;
+            --primary-border: #99f6e4;
+            --blue: #1d4ed8;
+            --blue-hover: #1e40af;
+            --blue-soft: #eff6ff;
+            --danger: #be123c;
+            --danger-hover: #9f1239;
+            --danger-soft: #fff1f2;
+            --danger-border: #fecdd3;
+            --warn: #b45309;
+            --warn-soft: #fffbeb;
+            --warn-border: #fde68a;
+            --ok: #047857;
+            --ok-soft: #ecfdf5;
+            --ok-border: #a7f3d0;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.2), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.45;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-variant-numeric: tabular-nums;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        input, select, textarea, button, table {
+            font-family: inherit;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .num {
+            direction: ltr;
+            font-variant-numeric: tabular-nums;
+            unicode-bidi: isolate;
+        }
+
+        /* Header */
+        .app-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow);
+        }
+
+        .header-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 16px 0;
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 800;
+            font-size: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+
+        .brand-icon.has-logo {
+            background: #fff;
+            padding: 2px;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-text { min-width: 0; }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand h1 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 340px;
+        }
+
+        .settings-icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-size: 15px;
+            transition: all 0.15s;
+        }
+        .settings-icon-btn:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-soft);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .dot-online {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* Compact Month Dropdown + Year Stepper */
+        .period-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .period-group {
+            display: inline-flex;
+            align-items: center;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .month-select {
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            padding: 6px 8px 6px 10px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .year-btn {
+            background: var(--surface);
+            color: var(--text);
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-light);
+            transition: background 0.15s;
+        }
+        .year-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+        .year-label {
+            font-size: 13px;
+            font-weight: 800;
+            padding: 0 6px;
+            min-width: 46px;
+            text-align: center;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-top: 1px solid var(--border-light);
+            padding-top: 2px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-soft);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 700;
+        }
+
+        .tab-badge {
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--border-light);
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .tab-btn.active .tab-badge { background: var(--primary-soft); color: var(--primary); }
+
+        /* Main Container */
+        .main-wrap {
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 7-Day Auto-Backup Reminder Banner */
+        .backup-banner {
+            background: var(--warn-soft);
+            border: 1px solid var(--warn-border);
+            border-left: 4px solid var(--warn);
+            color: #78350f;
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: var(--shadow);
+        }
+        .backup-banner-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .backup-banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .meta-bar {
+            padding: 12px 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--surface);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+        }
+
+        .inline-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .inline-group .input { flex: 1; min-width: 0; }
+
+        .date-pick-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--primary-soft);
+            color: var(--primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+            transition: all 0.15s;
+        }
+        .date-pick-btn:hover {
+            background: #ccfbf1;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-blue { background: var(--blue); color: #fff; }
+        .btn-blue:hover { background: var(--blue-hover); }
+        .btn-pdf { background: var(--danger); color: #fff; }
+        .btn-pdf:hover { background: var(--danger-hover); }
+        .btn-csv { background: var(--ok); color: #fff; }
+        .btn-csv:hover { background: #065f46; }
+        .btn-warn { background: var(--warn); color: #fff; }
+        .btn-warn:hover { background: #92400e; }
+        .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text-muted); }
+        .btn-outline:hover { background: var(--surface-alt); color: var(--text); }
+        .btn-danger-soft { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+        .btn-danger-soft:hover { background: #ffe4e6; }
+        .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+        .btn-icon { width: 30px; height: 30px; padding: 0; border-radius: 6px; }
+
+        /* Form Card */
+        .card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+            background: var(--surface-alt);
+            border-radius: var(--radius) var(--radius) 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .card-title { font-size: 15px; font-weight: 800; color: var(--text); }
+        .card-body { padding: 16px; }
+
+        .grid-patient {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 10px;
+        }
+        .col-12 { grid-column: span 12; }
+        .col-6 { grid-column: span 6; }
+        .col-4 { grid-column: span 4; }
+        .col-3 { grid-column: span 3; }
+        .col-2 { grid-column: span 2; }
+
+        @media (max-width: 960px) {
+            .col-4 { grid-column: span 6; }
+            .col-2 { grid-column: span 3; }
+        }
+        @media (max-width: 640px) {
+            .col-4, .col-3, .col-6, .col-2 { grid-column: span 12; }
+            .brand h1 { max-width: 200px; font-size: 14.5px; }
+        }
+
+        /* Quick Diagnosis Template Chips */
+        .dx-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 7px;
+        }
+        .dx-chip {
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            color: var(--text-muted);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s;
+            white-space: nowrap;
+        }
+        .dx-chip:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .dx-chip:active {
+            transform: scale(0.97);
+        }
+
+        /* Dynamic Interventions Box */
+        .interventions-box {
+            margin-top: 14px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .interventions-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .interventions-head h3 { font-size: 13px; font-weight: 800; color: var(--text); }
+
+        .int-row {
+            display: grid;
+            grid-template-columns: minmax(180px, 1.8fr) 78px minmax(115px, 0.8fr) minmax(115px, 0.8fr) 34px;
+            gap: 8px;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+        .int-row:last-child { margin-bottom: 0; }
+        .int-name-wrap { display: flex; width: 100%; }
+        .int-name-wrap .input { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: none; }
+        .int-pick-btn {
+            border: 1px solid var(--border);
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 0 10px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .int-pick-btn:hover { background: #ccfbf1; }
+
+        @media (max-width: 820px) {
+            .int-row { grid-template-columns: 1fr 1fr; }
+            .int-row .int-name-wrap { grid-column: span 2; }
+            .int-row .int-remove-cell { grid-column: span 2; display: flex; justify-content: flex-end; }
+        }
+
+        .form-actions-bar {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .deduct-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Professional KPI Cards Grid for Inventory */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+        .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.08); }
+        .kpi-card.kpi-blue { border-left-color: var(--blue); }
+        .kpi-card.kpi-ok { border-left-color: var(--ok); }
+        .kpi-card.kpi-warn { border-left-color: var(--warn); }
+        .kpi-card.kpi-danger { border-left-color: var(--danger); }
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-soft);
+        }
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.1;
+        }
+        .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+        /* Quick inline stock stepper */
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 2px;
+        }
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .qty-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+        .qty-val {
+            min-width: 34px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 0 4px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .toolbar-left, .toolbar-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-input { min-width: 200px; }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 720px;
+        }
+        table.data-table thead th {
+            background: #f1f5f9;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            text-align: left;
+            padding: 11px 10px;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        table.data-table tbody td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        table.data-table.patients-tbl tbody td { vertical-align: top; }
+        table.data-table tbody tr:hover { background: #f8fafc; }
+
+        .stack-line { padding: 2px 0; line-height: 1.35; }
+        .stack-idx { color: var(--text-soft); font-weight: 700; margin-right: 4px; }
+
+        /* Status Pills */
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .pill-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+        .pill-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+        .pill-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+
+        tr.row-zero { background: #fff1f2 !important; }
+        tr.row-low { background: #fffbeb !important; }
+
+        /* Stats Strip */
+        .stats-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .stat-chip {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 4px 10px;
+        }
+
+        /* Approval Footer Card */
+        .approval-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 14px 16px;
+        }
+        @media (max-width: 720px) { .approval-grid { grid-template-columns: 1fr; } }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(2px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        /* Keep the date picker above any modal that opened it (e.g. itemModal). */
+        #datePickerModal { z-index: 120; }
+
+        .modal-box {
+            background: var(--surface);
+            border-radius: 14px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .modal-head {
+            padding: 14px 16px;
+            background: #0f172a;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .modal-head h3 { font-size: 15px; font-weight: 700; }
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 22px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+        .modal-close:hover { color: #fff; }
+        .modal-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .divider { border-top: 1px solid var(--border-light); margin: 4px 0; }
+
+        /* Security PIN Panel in Settings */
+        .pin-settings-box {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .pin-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* Sleek App Lock Screen Overlay */
+        .lock-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: linear-gradient(160deg, #0f172a 0%, #0f766e 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lock-overlay.open { display: flex; }
+        .lock-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            width: 100%;
+            max-width: 340px;
+            padding: 26px 22px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .lock-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            overflow: hidden;
+        }
+        .lock-badge img { width: 100%; height: 100%; object-fit: contain; }
+        .lock-title { font-size: 18px; font-weight: 800; color: var(--text); }
+        .lock-sub { font-size: 12.5px; color: var(--text-soft); margin-top: -8px; }
+        .pin-dots {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin: 4px 0;
+        }
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: transparent;
+            transition: all 0.15s;
+        }
+        .pin-dot.filled {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+        .pin-dot.error {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+        .lock-error {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--danger);
+            min-height: 16px;
+        }
+        .pin-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 250px;
+        }
+        .pin-key {
+            height: 52px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-alt);
+            color: var(--text);
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.12s;
+            user-select: none;
+        }
+        .pin-key:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+        .pin-key:active { transform: scale(0.95); }
+        .pin-key.fn { font-size: 13px; color: var(--text-muted); }
+
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake { animation: pinShake 0.32s ease; }
+
+        /* Logo Uploader in Settings */
+        .logo-upload-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            background: var(--surface-alt);
+        }
+        .logo-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 18px;
+        }
+        .logo-preview img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* Custom Date Picker Grid */
+        .dp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr 1fr;
+            gap: 8px;
+        }
+        .dp-preview {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            border-radius: 10px;
+            padding: 10px;
+            letter-spacing: 0.04em;
+        }
+
+        .picker-group-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+        .picker-item {
+            width: 100%;
+            text-align: left;
+            border: 1px solid var(--border-light);
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text);
+            margin-top: 4px;
+        }
+        .picker-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+        .pdf-filename {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            word-break: break-all;
+            color: var(--text);
+        }
+        .pdf-actions-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.2s;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        .hidden { display: none !important; }
+        .app-footer { text-align: center; font-size: 11px; color: var(--text-soft); padding: 12px 16px 20px; }
+        .empty-state { text-align: center; padding: 28px 16px; color: var(--text-soft); font-size: 13px; }
+        .helper-note { font-size: 11px; color: var(--text-soft); }
+        .info-box {
+            background: var(--blue-soft);
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* Clean Print Stylesheet (Universal Mobile & Arabic PDF fallback) */
+        .print-only-header { display: none; }
+        @media print {
+            body { background: #fff !important; color: #000 !important; font-size: 11px; }
+            .app-header, .meta-bar, .toolbar, #patientFormCard, .kpi-grid,
+            .modal-backdrop, .toast, .app-footer, .no-print, .qty-btn,
+            #backupBanner, #lockOverlay,
+            table.data-table th:last-child, table.data-table td:last-child {
+                display: none !important;
+            }
+            .main-wrap { padding: 0 !important; max-width: 100% !important; gap: 8px !important; }
+            .card { border: none !important; box-shadow: none !important; }
+            .qty-stepper { border: none !important; background: transparent !important; padding: 0 !important; }
+            .print-only-header {
+                display: block !important;
+                border-bottom: 2px solid #0f766e;
+                padding-bottom: 8px;
+                margin-bottom: 10px;
+            }
+            .print-head-top {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                margin-bottom: 6px;
+            }
+            .print-head-top img { width: 42px; height: 42px; object-fit: contain; }
+            .print-only-header h2 { text-align: center; font-size: 16px; }
+            .print-meta-row {
+                display: flex;
+                justify-content: space-between;
+                font-size: 11px;
+                font-weight: 700;
+            }
+            table.data-table { min-width: 100% !important; font-size: 10px !important; }
+            table.data-table th, table.data-table td { border: 1px solid #334155 !important; padding: 4px 6px !important; }
+            .approval-grid { padding: 16px 0 0 !important; border-top: 1px solid #cbd5e1; }
+            .approval-grid input { border: none !important; border-bottom: 1px solid #334155 !important; border-radius: 0 !important; padding: 2px 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== APP LOCK OVERLAY (OPTIONAL 4-DIGIT PIN) ==================== -->
+    <div id="lockOverlay" class="lock-overlay" role="dialog" aria-modal="true" aria-label="App Lock Screen">
+        <div id="lockCard" class="lock-card">
+            <div id="lockLogoBadge" class="lock-badge">&#128274;</div>
+            <div class="lock-title" id="lockTitle">RigMed Locked</div>
+            <div class="lock-sub">Enter your 4-digit PIN to continue</div>
+            <div id="pinDots" class="pin-dots">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+            <div id="lockError" class="lock-error"></div>
+            <div class="pin-pad">
+                <button type="button" class="pin-key num" onclick="pressPinKey('1')">1</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('2')">2</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('3')">3</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('4')">4</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('5')">5</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('6')">6</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('7')">7</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('8')">8</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('9')">9</button>
+                <button type="button" class="pin-key fn" onclick="clearPinEntry()">Clear</button>
+                <button type="button" class="pin-key num" onclick="pressPinKey('0')">0</button>
+                <button type="button" class="pin-key fn" onclick="backspacePinEntry()">&#9003;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print-only header (Month & Year only at top, includes Company Logo) -->
+    <div id="printHeader" class="print-only-header">
+        <div class="print-head-top">
+            <img id="printLogoImg" src="" alt="" class="hidden">
+            <div>
+                <h2 id="printTitle">Clinic Report</h2>
+                <div id="printCompany" style="text-align:center;font-size:11px;color:#334155;"></div>
+            </div>
+        </div>
+        <div class="print-meta-row">
+            <span id="printRig"></span>
+            <span id="printWell"></span>
+            <span id="printPeriod"></span>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-top">
+                <div class="brand">
+                    <div id="brandIcon" class="brand-icon">+</div>
+                    <div class="brand-text">
+                        <div class="brand-title-row">
+                            <h1 id="brandTitle">CCDC 40113 Clinic Management</h1>
+                            <button type="button" class="settings-icon-btn" onclick="openSettingsModal()" title="Site, Company & Logo Settings" aria-label="Site, Company & Logo Settings">&#9881;</button>
+                        </div>
+                        <div class="brand-sub">
+                            <span class="dot-online"></span>
+                            <span id="brandSubText">Offline-First Local Storage</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compact Month Dropdown & Year Stepper -->
+                <div class="period-controls">
+                    <div class="period-group" aria-label="Month selector">
+                        <select id="monthSelect" class="month-select" onchange="onPeriodChange()">
+                            <option value="0">January</option>
+                            <option value="1">February</option>
+                            <option value="2">March</option>
+                            <option value="3">April</option>
+                            <option value="4">May</option>
+                            <option value="5">June</option>
+                            <option value="6">July</option>
+                            <option value="7">August</option>
+                            <option value="8">September</option>
+                            <option value="9">October</option>
+                            <option value="10">November</option>
+                            <option value="11">December</option>
+                        </select>
+                    </div>
+                    <div class="period-group" aria-label="Year selector">
+                        <button type="button" class="year-btn" onclick="changeYear(-1)" title="Previous year">&lsaquo;</button>
+                        <span id="yearLabel" class="year-label num">2026</span>
+                        <button type="button" class="year-btn" onclick="changeYear(1)" title="Next year">&rsaquo;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <nav class="nav-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="patients" onclick="switchTab('patients')">
+                    Daily Patients Record <span id="badgePatients" class="tab-badge num">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="medicines" onclick="switchTab('medicines')">
+                    Monthly Medicine Inventory <span id="badgeMedicines" class="tab-badge num">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="equipment" onclick="switchTab('equipment')">
+                    Medical Equipment &amp; Items <span id="badgeEquipment" class="tab-badge num">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN ==================== -->
+    <main class="main-wrap">
+
+        <!-- 7-Day Auto-Backup Reminder Banner -->
+        <div id="backupBanner" class="backup-banner hidden" role="alert">
+            <div class="backup-banner-text">
+                <span>&#9888;&#65039;</span>
+                <span id="backupBannerMsg">Backup reminder: It has been 7+ days since your last backup.</span>
+            </div>
+            <div class="backup-banner-actions">
+                <button type="button" class="btn btn-warn btn-sm" onclick="exportBackupJson()">Backup Now</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="dismissBackupBanner()" title="Hide for this session">Later</button>
+            </div>
+        </div>
+
+        <!-- Editable Site Header -->
+        <section class="card meta-bar" aria-label="Site details">
+            <div class="field">
+                <label for="metaRig">Rig / Site</label>
+                <input id="metaRig" type="text" class="input num" oninput="saveMeta()">
+            </div>
+            <div class="field">
+                <label for="metaWell">Well / Field</label>
+                <input id="metaWell" type="text" class="input num" oninput="saveMeta()">
+            </div>
+            <div class="field">
+                <label for="metaDate">Report Date (DD/MM/YYYY)</label>
+                <div class="inline-group">
+                    <input id="metaDate" type="text" inputmode="numeric" maxlength="10" class="input num" placeholder="DD/MM/YYYY" oninput="onDateTextInput(this); saveMeta();">
+                    <button type="button" class="date-pick-btn" onclick="openDatePicker('metaDate', 'dmy')" title="Choose Day / Month / Year">&#128197;</button>
+                </div>
+            </div>
+            <div class="field" style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+                <button type="button" id="quickLockBtn" class="btn btn-outline btn-sm hidden" onclick="lockAppNow()" title="Lock app now">&#128274; Lock</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openSettingsModal()" title="Change Company, Logo, Rig, Well, PIN & Backup">
+                    &#9881; Settings &amp; Logo
+                </button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="openResetModal()" title="Restore defaults & clear saved patients">
+                    Reset All
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 1: DAILY PATIENTS RECORD ==================== -->
+        <section id="tab-patients" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
+
+            <!-- Add / Edit Patient Form -->
+            <div id="patientFormCard" class="card">
+                <div class="card-header">
+                    <div class="card-title" id="patientFormTitle">Add Patient Encounter</div>
+                    <span class="helper-note">Tap &#128197; to pick Day / Month / Year in English digits (0-9)</span>
+                </div>
+                <div class="card-body">
+                    <form id="patientForm" onsubmit="submitPatientForm(event)">
+                        <input type="hidden" id="editingPatientId" value="">
+                        <div class="grid-patient">
+                            <div class="field col-4">
+                                <label for="ptName">Patient name *</label>
+                                <input id="ptName" type="text" class="input" required placeholder="Full name">
+                            </div>
+                            <div class="field col-4">
+                                <label for="ptPosition">Position (company)</label>
+                                <input id="ptPosition" type="text" class="input" placeholder="e.g., Roughneck">
+                            </div>
+                            <div class="field col-2">
+                                <label for="ptDate">Date (DD/MM/YYYY) *</label>
+                                <div class="inline-group">
+                                    <input id="ptDate" type="text" inputmode="numeric" maxlength="10" class="input num" required placeholder="DD/MM/YYYY" oninput="onDateTextInput(this)">
+                                    <button type="button" class="date-pick-btn" onclick="openDatePicker('ptDate', 'dmy')" title="Choose Day / Month / Year">&#128197;</button>
+                                </div>
+                            </div>
+                            <div class="field col-2">
+                                <label for="ptTime">Time (HH:MM) *</label>
+                                <div class="inline-group">
+                                    <input id="ptTime" type="text" inputmode="numeric" maxlength="5" class="input num" required placeholder="HH:MM" oninput="onTimeTextInput(this)">
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="setNowDateTime()" title="Set current date & time">Now</button>
+                                </div>
+                            </div>
+                            <div class="field col-12">
+                                <label for="ptComplaint">Chief complaint (diagnosis) *</label>
+                                <div class="dx-chips" aria-label="Quick diagnosis templates">
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Headache')">+ Headache</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Heat Exhaustion')">+ Heat Exhaustion</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Minor Wound')">+ Minor Wound</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Muscle Strain')">+ Muscle Strain</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Gastritis')">+ Gastritis</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Flu/Cold')">+ Flu/Cold</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Low Back Pain')">+ Low Back Pain</button>
+                                    <button type="button" class="dx-chip" onclick="applyQuickDiagnosis('Eye Irritation')">+ Eye Irritation</button>
+                                </div>
+                                <input id="ptComplaint" type="text" list="clinicalTermsList" class="input" required placeholder="Select a quick template or type diagnosis...">
+                                <datalist id="clinicalTermsList">
+                                    <option value="Odontalgia">
+                                    <option value="Gonalgia">
+                                    <option value="Ocular foreign body (dust)">
+                                    <option value="Ocular irritation (dust)">
+                                    <option value="Acute otitis media">
+                                    <option value="Acute pharyngitis">
+                                    <option value="Palmar laceration">
+                                    <option value="Hand laceration">
+                                    <option value="Chemical exposure (eye)">
+                                    <option value="Chemical exposure (skin)">
+                                    <option value="Nausea &amp; vomiting (N&amp;V)">
+                                    <option value="Gingival swelling">
+                                    <option value="Low back pain">
+                                    <option value="Acute periscapular muscle spasm">
+                                    <option value="Headache">
+                                    <option value="Heat Exhaustion">
+                                    <option value="Minor Wound">
+                                    <option value="Muscle Strain">
+                                    <option value="Gastritis">
+                                    <option value="Flu/Cold">
+                                    <option value="Hypertension follow-up">
+                                    <option value="URI / Common cold">
+                                    <option value="Wound dressing follow-up">
+                                </datalist>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Multiple Interventions List -->
+                        <div class="interventions-box">
+                            <div class="interventions-head">
+                                <h3>Interventions &amp; Medicines List</h3>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="addInterventionRow()">
+                                    + Add Another Medicine / Item
+                                </button>
+                            </div>
+                            <div id="interventionRows"></div>
+                        </div>
+
+                        <div class="form-actions-bar">
+                            <label id="deductStockWrap" class="deduct-label" title="Automatically subtract dispensed quantities from matching inventory items">
+                                <input type="checkbox" id="deductStockChk">
+                                <span>Deduct matching Qty from stock</span>
+                            </label>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="resetPatientForm()">Clear</button>
+                                <button type="submit" id="patientSubmitBtn" class="btn btn-blue">Add Entry</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Patients Table Toolbar -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <div class="stats-strip">
+                        <span class="stat-chip"><span id="ptMonthLabel">December 2026</span>: <b id="ptCount" class="num">0</b> entries</span>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+                        <input type="checkbox" id="ptShowAll" onchange="renderPatients()">
+                        <span>Show all months</span>
+                    </label>
+                    <input type="text" id="ptSearch" class="input search-input" style="padding:6px 10px;" placeholder="Search patient or diagnosis..." oninput="renderPatients()">
+                </div>
+                <div class="toolbar-right">
+                    <button type="button" class="btn btn-danger-soft btn-sm" onclick="askClearMonthPatients()">Clear Month</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
+                    <button type="button" class="btn btn-csv btn-sm" onclick="exportPatientsCSV()">Export CSV</button>
+                    <button type="button" class="btn btn-pdf" onclick="generatePatientsPDF()">PDF</button>
+                </div>
+            </div>
+
+            <!-- Patients Table -->
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="data-table patients-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:46px;text-align:center;">Sr</th>
+                                <th>Patient name</th>
+                                <th>Position (company)</th>
+                                <th style="white-space:nowrap;">Date &amp; Time</th>
+                                <th>Chief complaint (diagnosis)</th>
+                                <th>Intervention (medicine)</th>
+                                <th>Dosage</th>
+                                <th style="width:92px;text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: MONTHLY MEDICINE INVENTORY ==================== -->
+        <section id="tab-medicines" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+            <!-- KPI Dashboard Cards -->
+            <div id="medKpiGrid" class="kpi-grid"></div>
+
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <input type="text" id="medSearch" class="input search-input" placeholder="Search medicine name..." oninput="renderMedicines()">
+                    <select id="medFilter" class="select" style="width:auto;" onchange="renderMedicines()">
+                        <option value="all">All items</option>
+                        <option value="zero">Out of stock (0)</option>
+                        <option value="low">Low stock (1-2)</option>
+                        <option value="exp">Expiring soon (&le; 90 days)</option>
+                    </select>
+                    <select id="medSort" class="select" style="width:auto;" onchange="renderMedicines()" title="Sort order">
+                        <option value="default">Sort: Default</option>
+                        <option value="name">Sort: Name (A-Z)</option>
+                        <option value="qtyAsc">Sort: Qty (Low &rarr; High)</option>
+                        <option value="qtyDesc">Sort: Qty (High &rarr; Low)</option>
+                        <option value="expAsc">Sort: Expiry (Soonest)</option>
+                    </select>
+                </div>
+                <div class="toolbar-right">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('medicine')">+ Add Medicine</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
+                    <button type="button" class="btn btn-csv btn-sm" onclick="exportInventoryCSV('medicine')">Export CSV</button>
+                    <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('medicine')">PDF</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:48px;text-align:center;">Sr</th>
+                                <th style="width:110px;text-align:center;">Expired</th>
+                                <th>Medicine name</th>
+                                <th style="width:140px;text-align:center;">Quantity in stock</th>
+                                <th style="width:110px;">Remarks</th>
+                                <th style="width:135px;">Status</th>
+                                <th style="width:92px;text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicinesTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: MEDICAL EQUIPMENT & ITEMS ==================== -->
+        <section id="tab-equipment" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+            <!-- KPI Dashboard Cards -->
+            <div id="eqKpiGrid" class="kpi-grid"></div>
+
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <input type="text" id="eqSearch" class="input search-input" placeholder="Search equipment or item..." oninput="renderEquipment()">
+                    <select id="eqFilter" class="select" style="width:auto;" onchange="renderEquipment()">
+                        <option value="all">All items</option>
+                        <option value="zero">Out of stock (0)</option>
+                        <option value="low">Low stock (1-2)</option>
+                        <option value="exp">Expiring soon (&le; 90 days)</option>
+                    </select>
+                    <select id="eqSort" class="select" style="width:auto;" onchange="renderEquipment()" title="Sort order">
+                        <option value="default">Sort: Default</option>
+                        <option value="name">Sort: Name (A-Z)</option>
+                        <option value="qtyAsc">Sort: Qty (Low &rarr; High)</option>
+                        <option value="qtyDesc">Sort: Qty (High &rarr; Low)</option>
+                        <option value="expAsc">Sort: Expiry (Soonest)</option>
+                    </select>
+                </div>
+                <div class="toolbar-right">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('equipment')">+ Add Item</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
+                    <button type="button" class="btn btn-csv btn-sm" onclick="exportInventoryCSV('equipment')">Export CSV</button>
+                    <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('equipment')">PDF</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:48px;text-align:center;">Sr</th>
+                                <th style="width:110px;text-align:center;">Expired</th>
+                                <th>Medicine equipment or item name</th>
+                                <th style="width:140px;text-align:center;">Quantity in stock</th>
+                                <th style="width:110px;">Remarks</th>
+                                <th style="width:135px;">Status</th>
+                                <th style="width:92px;text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="equipmentTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Editable Approval Footer Fields (Blank by Default) -->
+        <section class="card" aria-label="Approval fields">
+            <div class="approval-grid">
+                <div class="field">
+                    <label for="metaPreparedBy">Prepared By</label>
+                    <input id="metaPreparedBy" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                </div>
+                <div class="field">
+                    <label for="metaHse">Reviewed By: HSE Officer</label>
+                    <input id="metaHse" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                </div>
+                <div class="field">
+                    <label for="metaRigManager">Rig Manager</label>
+                    <input id="metaRigManager" type="text" class="input" placeholder="Leave blank or type name..." oninput="saveMeta()">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="appFooter" class="app-footer">
+        Clinic Management System &mdash; Offline-First (Local Storage + Pure-JS PDF 1.4 Generator)
+    </footer>
+
+    <!-- ==================== MODAL: CUSTOM ENGLISH DATE PICKER ==================== -->
+    <div id="datePickerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dpModalTitle">
+        <div class="modal-box" style="max-width:380px;">
+            <div class="modal-head">
+                <h3 id="dpModalTitle">&#128197; Select Date</h3>
+                <button type="button" class="modal-close" onclick="closeDatePicker()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="dpPreview" class="dp-preview num">17/12/2026</div>
+                <div id="dpGrid" class="dp-grid">
+                    <div class="field" id="dpDayWrap">
+                        <label for="dpDay">Day</label>
+                        <select id="dpDay" class="select num" onchange="updateDatePickerPreview()"></select>
+                    </div>
+                    <div class="field">
+                        <label for="dpMonth">Month</label>
+                        <select id="dpMonth" class="select num" onchange="onDpMonthYearChange()"></select>
+                    </div>
+                    <div class="field">
+                        <label for="dpYear">Year</label>
+                        <select id="dpYear" class="select num" onchange="onDpMonthYearChange()"></select>
+                    </div>
+                </div>
+                <div class="form-actions" style="justify-content:space-between;margin-top:6px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="setDatePickerToday()">Today</button>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn btn-outline" onclick="closeDatePicker()">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="applyDatePicker()">Apply</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SITE, COMPANY, LOGO, PIN & BACKUP SETTINGS ==================== -->
+    <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-head">
+                <h3 id="settingsModalTitle">&#9881; Company, Logo &amp; Site Settings</h3>
+                <button type="button" class="modal-close" onclick="closeSettingsModal()">&times;</button>
+            </div>
+            <form id="settingsForm" onsubmit="saveSettingsForm(event)" class="modal-body">
+                <div class="field">
+                    <label>Company Logo / Icon (appears in Header &amp; PDF)</label>
+                    <div class="logo-upload-box">
+                        <div id="settingsLogoPreview" class="logo-preview">+</div>
+                        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                    Upload Image
+                                    <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
+                                </label>
+                                <button type="button" id="removeLogoBtn" class="btn btn-danger-soft btn-sm hidden" onclick="removeCompanyLogo()">Remove</button>
+                            </div>
+                            <span class="helper-note">PNG, JPG, or WebP. Automatically converted &amp; saved offline for PDF export.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="setCompanyName">Company / System Name</label>
+                    <input id="setCompanyName" type="text" class="input" required placeholder="e.g., CCDC Clinic Management">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 90px;gap:10px;">
+                    <div class="field">
+                        <label for="setRig">Rig / Site</label>
+                        <input id="setRig" type="text" class="input num" required placeholder="e.g., CCDC 40113">
+                    </div>
+                    <div class="field">
+                        <label for="setIconText">Fallback Icon</label>
+                        <input id="setIconText" type="text" maxlength="3" class="input num" placeholder="+">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="setWell">Well / Field / Location</label>
+                    <input id="setWell" type="text" class="input num" required placeholder="e.g., Shams-4">
+                </div>
+                <div class="form-actions" style="margin-top:4px;">
+                    <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+
+                <div class="divider"></div>
+                <div class="field">
+                    <label>&#128274; Security &mdash; App Lock (4-Digit PIN)</label>
+                    <div class="pin-settings-box">
+                        <div class="pin-toggle-row">
+                            <span style="font-size:12.5px;font-weight:600;color:var(--text);">
+                                Status: <span id="pinStatusBadge" class="pill pill-warn">Disabled</span>
+                            </span>
+                            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
+                                <input type="checkbox" id="pinEnableToggle" onchange="onPinToggleChange()">
+                                <span>Enable PIN Lock</span>
+                            </label>
+                        </div>
+                        <div id="pinInputsWrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" class="input num" placeholder="New 4-digit PIN" oninput="onPinNumericOnly(this)">
+                                <input id="confirmPinInput" type="password" inputmode="numeric" maxlength="4" class="input num" placeholder="Confirm PIN" oninput="onPinNumericOnly(this)">
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
+                                <span class="helper-note">Leave blank to keep existing PIN.</span>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="savePinSetting()">Save PIN</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+                <div class="field">
+                    <label>Data Backup (JSON)</label>
+                    <p id="lastBackupLabel" class="helper-note" style="margin-bottom:4px;">Last backup: Never</p>
+                    <p class="helper-note" style="margin-bottom:8px;">
+                        Save a backup copy of all patients, medicines, equipment, company logo, and site settings.
+                    </p>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" class="btn btn-blue btn-sm" onclick="exportBackupJson()">Export Backup (.json)</button>
+                        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                            Import Backup
+                            <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" onchange="importBackupJson(event)">
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SEARCHABLE INTERVENTION PICKER ==================== -->
+    <div id="pickerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="pickerModalTitle">Select Medicine / Item / Procedure</h3>
+                <button type="button" class="modal-close" onclick="closePickerModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input id="pickerSearch" type="text" class="input" placeholder="Type to search medicines, equipment, or procedures..." oninput="renderPickerList()">
+                <div id="pickerList" style="max-height:55vh;overflow-y:auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT INVENTORY ITEM ==================== -->
+    <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box" style="max-width:440px;">
+            <div class="modal-head">
+                <h3 id="itemModalTitle">Add Item</h3>
+                <button type="button" class="modal-close" onclick="closeItemModal()">&times;</button>
+            </div>
+            <form id="itemForm" onsubmit="submitItemForm(event)" class="modal-body">
+                <input type="hidden" id="itemType" value="medicine">
+                <input type="hidden" id="itemId" value="">
+                <div class="field">
+                    <label for="itemName">Name *</label>
+                    <input id="itemName" type="text" class="input" required placeholder="e.g., Amoxicillin 500 mg">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="field">
+                        <label for="itemQty">Quantity in stock *</label>
+                        <input id="itemQty" type="text" class="input num" required placeholder="e.g., 10">
+                    </div>
+                    <div class="field">
+                        <label for="itemRemarks">Remarks (unit)</label>
+                        <input id="itemRemarks" type="text" class="input" placeholder="e.g., Tab, Amp, Piece">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="itemExpired">Expired (MM/YYYY or --------)</label>
+                    <div class="inline-group">
+                        <input id="itemExpired" type="text" inputmode="numeric" maxlength="8" class="input num" placeholder="MM/YYYY or --------" oninput="onExpiryTextInput(this)">
+                        <button type="button" class="date-pick-btn" onclick="openDatePicker('itemExpired', 'my')" title="Choose Month / Year">&#128197;</button>
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top:6px;">
+                    <button type="button" class="btn btn-outline" onclick="closeItemModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PDF READY ==================== -->
+    <div id="pdfModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box" style="max-width:450px;">
+            <div class="modal-head">
+                <h3>PDF Report Ready</h3>
+                <button type="button" class="modal-close" onclick="closePdfModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="pdfFilenameBox" class="pdf-filename"></div>
+                <div class="pdf-actions-grid">
+                    <a id="pdfDownloadLink" href="#" download="report.pdf" class="btn btn-primary">1. Download / Save PDF</a>
+                    <button type="button" id="pdfShareBtn" class="btn btn-blue hidden" onclick="sharePdfFile()">2. Share / Open in PDF App</button>
+                    <button type="button" class="btn btn-outline" onclick="openPdfInViewer()">Open PDF in Browser</button>
+                    <button type="button" class="btn btn-outline" onclick="printFromPdfModal()">Print / Save as PDF (Arabic Supported)</button>
+                </div>
+                <div class="info-box">
+                    <b>Mobile tip:</b> Tap <b>Download / Save PDF</b>, then tap <b>Open</b> in your browser notification to open in Adobe Acrobat, WPS, or Files. Direct sharing activates automatically over <b>HTTPS</b>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM DELETE / ACTION ==================== -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box" style="max-width:400px;">
+            <div class="modal-head">
+                <h3 id="confirmTitle">Confirm Action</h3>
+                <button type="button" class="modal-close" onclick="closeConfirmModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" style="font-size:13px;color:var(--text-muted);"></p>
+                <div class="form-actions" style="margin-top:6px;">
+                    <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">Cancel</button>
+                    <button type="button" id="confirmOkBtn" class="btn btn-pdf">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: RESET CONFIRMATION ==================== -->
+    <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box" style="max-width:400px;">
+            <div class="modal-head">
+                <h3>Reset All Data?</h3>
+                <button type="button" class="modal-close" onclick="closeResetModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:13px;color:var(--text-muted);">
+                    This will restore the default site settings, clear company logo, blank approval fields, all 96 medicines, all 75 equipment items, and <b>permanently clear all saved patient encounters</b>.
+                </p>
+                <div class="form-actions" style="margin-top:6px;">
+                    <button type="button" class="btn btn-outline" onclick="closeResetModal()">Cancel</button>
+                    <button type="button" class="btn btn-pdf" onclick="executeReset()">Reset Everything</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        'use strict';
+
+        // ---------- 1. STRICT ENGLISH DIGITS (0-9) & DATE FORMATTERS ----------
+        function toEnDigits(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+                .replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
+        }
+        function pad2(n) { return String(n).padStart(2, '0'); }
+
+        function isoToDisplayDate(iso) {
+            const s = toEnDigits(String(iso || '').trim());
+            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+        }
+
+        function displayDateToIso(disp) {
+            const s = toEnDigits(String(disp || '').trim());
+            const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (m) {
+                const d = parseInt(m[1], 10), mo = parseInt(m[2], 10), y = parseInt(m[3], 10);
+                if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${pad2(mo)}-${pad2(d)}`;
+            }
+            return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+        }
+
+        function onDateTextInput(el) {
+            let digits = toEnDigits(el.value).replace(/\D/g, '').slice(0, 8);
+            if (digits.length >= 5) el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+            else if (digits.length >= 3) el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+            else el.value = digits;
+        }
+
+        function onTimeTextInput(el) {
+            let digits = toEnDigits(el.value).replace(/\D/g, '').slice(0, 4);
+            if (digits.length >= 3) el.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+            else el.value = digits;
+        }
+
+        function onExpiryTextInput(el) {
+            const raw = toEnDigits(el.value);
+            if (raw.includes('-')) {
+                el.value = raw.replace(/[^0-9\-\/]/g, '').slice(0, 8);
+                return;
+            }
+            let digits = raw.replace(/\D/g, '').slice(0, 6);
+            if (digits.length >= 3) el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+            else el.value = digits;
+        }
+
+        function safeFilenamePart(str) {
+            return toEnDigits(str || '').replace(/[^a-zA-Z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '') || 'Site';
+        }
+
+        const MONTHS = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        const DOSAGE_UNITS = [
+            'Tab', 'Cap', 'ml Syrup', 'Amp', 'Vial', 'Sachet/Powder',
+            'Cream/Ointment', 'Drops', 'Spray', 'Patch', 'Piece',
+            'Bottle', 'Procedure', 'Other'
+        ];
+        const FREQ_OPTIONS = ['STAT', 'OD', 'BD', 'TDS', 'QID', 'PRN', 'IM STAT', 'IV STAT', 'x3 days', 'x5 days'];
+        const COMMON_PROCEDURES = [
+            'Ocular irrigation (NS 0.9%)', 'Chemical eye irrigation', 'Chemical skin irrigation',
+            'Wound cleaning & dressing', 'Dressing change', 'Suturing', 'Suture removal',
+            'IV cannulation', 'Nebulizer session', 'BP / SpO2 / RBS monitoring',
+            'Splinting / Immobilization', 'Cold compress application', 'Hot compress application'
+        ];
+
+        // ---------- 2. STORAGE KEYS & DEFAULT DATA ----------
+        const LS_META = 'ccdc40113_clinic_meta_v3';
+        const LS_PATIENTS = 'ccdc40113_clinic_patients_v3';
+        const LS_MEDICINES = 'ccdc40113_clinic_medicines_v3';
+        const LS_EQUIPMENT = 'ccdc40113_clinic_equipment_v3';
+        // New backward-compatible keys
+        const LS_BACKUP_TS = 'ccdc40113_clinic_last_backup_ts_v3';
+        const LS_APP_PIN = 'ccdc40113_clinic_pin_v3';
+
+        const DEFAULT_META = {
+            companyName: 'CCDC 40113 Clinic Management',
+            iconText: '+',
+            logoDataUrl: '',
+            logoWidth: 0,
+            logoHeight: 0,
+            rig: 'CCDC 40113',
+            well: 'Shams-4',
+            month: 11,
+            year: 2026,
+            reportDate: '17/12/2026',
+            preparedBy: '',
+            hseOfficer: '',
+            rigManager: ''
+        };
+
+        const DEFAULT_MEDICINES = [
+            { id: 'm1', expired: '11/2028', name: 'Amoxicillin 500 mg', qty: '9', remarks: 'Cap' },
+            { id: 'm2', expired: '01/2029', name: 'Paracetamol 500 mg', qty: '13', remarks: 'Tab' },
+            { id: 'm3', expired: '08/2028', name: 'Flu out samara', qty: '7', remarks: 'Tab' },
+            { id: 'm4', expired: '08/2028', name: 'Azithromycin', qty: '10', remarks: 'Tab' },
+            { id: 'm5', expired: '06/2029', name: 'Zecuf', qty: '1', remarks: 'Lozenges' },
+            { id: 'm6', expired: '05/2029', name: 'Diclofenac 50 mg', qty: '35', remarks: 'Powder' },
+            { id: 'm7', expired: '12/2028', name: 'Ciprofloxacin 500 mg', qty: '9', remarks: 'Cap' },
+            { id: 'm8', expired: '09/2028', name: 'Relaxon', qty: '2', remarks: 'Cap' },
+            { id: 'm9', expired: '06/2028', name: 'Olfen', qty: '2', remarks: 'Tab' },
+            { id: 'm10', expired: '02/2029', name: 'Ponstan 500 mg', qty: '11', remarks: 'Tab' },
+            { id: 'm11', expired: '07/2028', name: 'Ibuprofen 400mg', qty: '5', remarks: 'Tab' },
+            { id: 'm12', expired: '01/2028', name: 'Panadol GSK', qty: '7', remarks: 'Tab' },
+            { id: 'm13', expired: '08/2027', name: 'Cefalexim 500 mg', qty: '1', remarks: 'Tab' },
+            { id: 'm14', expired: '05/2027', name: 'Augmentin 625mg India', qty: '6', remarks: 'Tab' },
+            { id: 'm15', expired: '12/2027', name: 'Augmentin 1000mg Acino', qty: '8', remarks: 'Tab' },
+            { id: 'm16', expired: '08/2028', name: 'Paracetamol 1g Germany 4tab', qty: '5', remarks: 'Tab' },
+            { id: 'm17', expired: '04/2027', name: 'Desloratadine 5mg', qty: '5', remarks: 'Tab' },
+            { id: 'm18', expired: '06/2028', name: 'Strepsils Angleterre', qty: '7', remarks: 'Lozenges' },
+            { id: 'm19', expired: '03/2028', name: 'Normal saline 500 ml', qty: '8', remarks: 'Bottle' },
+            { id: 'm20', expired: '04/2027', name: 'Glucose water 5%', qty: '7', remarks: 'Bottle' },
+            { id: 'm21', expired: '01/2027', name: 'Flagyl Pioneer 500 mg', qty: '11', remarks: 'Bottle' },
+            { id: 'm22', expired: '04/2027', name: 'Glucose saline', qty: '3', remarks: 'Bottle' },
+            { id: 'm23', expired: '10/2027', name: 'Ringer Lactate', qty: '6', remarks: 'Bottle' },
+            { id: 'm24', expired: '10/2028', name: 'Paracetamol 1g', qty: '10', remarks: 'Vial' },
+            { id: 'm25', expired: '02/2029', name: 'Normal saline 100 ml', qty: '16', remarks: 'Bottle' },
+            { id: 'm26', expired: '01/2028', name: 'Paracetamol Acino', qty: '1', remarks: 'Vial' },
+            { id: 'm27', expired: '06/2029', name: 'Solvomexin', qty: '4', remarks: 'Syrup' },
+            { id: 'm28', expired: '04/2029', name: 'Eye drops', qty: '7', remarks: 'Drop' },
+            { id: 'm29', expired: '09/2027', name: 'Exidil', qty: '2', remarks: 'Syrup' },
+            { id: 'm30', expired: '05/2028', name: 'Isilin', qty: '0', remarks: 'Syrup' },
+            { id: 'm31', expired: '04/2028', name: 'Zecuf', qty: '8', remarks: 'Syrup' },
+            { id: 'm32', expired: '12/2028', name: 'Decozal 0.01', qty: '7', remarks: 'Spray' },
+            { id: 'm33', expired: '02/2028', name: 'Lidocaine 2%', qty: '1', remarks: 'Vial' },
+            { id: 'm34', expired: '04/2028', name: 'Esomeprazole 40mg', qty: '8', remarks: 'Vial' },
+            { id: 'm35', expired: '04/2027', name: 'H.C 100mg', qty: '8', remarks: 'Vial' },
+            { id: 'm36', expired: '03/2027', name: 'Ceftriaxone 1g', qty: '8', remarks: 'Vial' },
+            { id: 'm37', expired: '11/2028', name: 'Nefopam 20mg', qty: '1', remarks: 'Amp' },
+            { id: 'm38', expired: '12/2027', name: 'Allermine Pioneer 10 mg', qty: '5', remarks: 'Amp' },
+            { id: 'm39', expired: '04/2027', name: 'Sterile water', qty: '10', remarks: 'Amp' },
+            { id: 'm40', expired: '10/2027', name: 'Decadron Pioneer', qty: '6', remarks: 'Amp' },
+            { id: 'm41', expired: '02/2028', name: 'Decadron Turkey', qty: '7', remarks: 'Amp' },
+            { id: 'm42', expired: '07/2027', name: 'Plasil', qty: '5', remarks: 'Amp' },
+            { id: 'm43', expired: '04/2027', name: 'Adrenaline', qty: '2', remarks: 'Amp' },
+            { id: 'm44', expired: '09/2027', name: 'Diclofenac 75 mg Cyprus', qty: '7', remarks: 'Amp' },
+            { id: 'm45', expired: '08/2027', name: 'Buscopan 20 mg Pioneer', qty: '6', remarks: 'Amp' },
+            { id: 'm46', expired: '10/2027', name: 'Zofran 8 mg Pioneer', qty: '7', remarks: 'Amp' },
+            { id: 'm47', expired: '06/2028', name: 'Voltaren 75 mg Pioneer', qty: '8', remarks: 'Amp' },
+            { id: 'm48', expired: '07/2027', name: 'Anti (Snake Antivenin)', qty: '3', remarks: 'Amp' },
+            { id: 'm49', expired: '08/2027', name: 'Anti (Scorpion Antivenin)', qty: '4', remarks: 'Amp' },
+            { id: 'm50', expired: '11/2027', name: 'ATS (human tetanus immunoglobulin)', qty: '2', remarks: 'Amp' },
+            { id: 'm51', expired: '05/2027', name: 'Diazepam', qty: '1', remarks: 'Amp' },
+            { id: 'm52', expired: '02/2028', name: 'Ketorolac 30 mg Korea', qty: '6', remarks: 'Amp' },
+            { id: 'm53', expired: '01/2027', name: 'Tramadol', qty: '1', remarks: 'Amp' },
+            { id: 'm54', expired: '11/2028', name: 'Hypertonic (50% w/v) 50ml', qty: '1', remarks: 'Vial' },
+            { id: 'm55', expired: '05/2027', name: 'Insulin Actrapid', qty: '1', remarks: 'Vial' },
+            { id: 'm56', expired: '01/2027', name: 'Omeprazole 40mg', qty: '11', remarks: 'Cap' },
+            { id: 'm57', expired: '04/2027', name: 'Mebeverine 200mg', qty: '1', remarks: 'Cap' },
+            { id: 'm58', expired: '05/2029', name: 'Buscopan 10 mg', qty: '2', remarks: 'Tab' },
+            { id: 'm59', expired: '11/2027', name: 'Esomeprazole 40 mg Nexium', qty: '2', remarks: 'Tab' },
+            { id: 'm60', expired: '10/2028', name: 'Flagyl 500 mg', qty: '2', remarks: 'Tab' },
+            { id: 'm61', expired: '12/2028', name: 'Colona', qty: '1', remarks: 'Tab' },
+            { id: 'm62', expired: '02/2028', name: 'Zofran', qty: '3', remarks: 'Tab' },
+            { id: 'm63', expired: '02/2029', name: 'Mebeverine 135mg', qty: '5', remarks: 'Tab' },
+            { id: 'm64', expired: '07/2028', name: 'B6', qty: '1', remarks: 'Tab' },
+            { id: 'm65', expired: '11/2027', name: 'Nautisol', qty: '1', remarks: 'Tab' },
+            { id: 'm66', expired: '02/2027', name: 'Antacid and Anti gas', qty: '5', remarks: 'Tab' },
+            { id: 'm67', expired: '10/2027', name: 'Amlodipine 10mg', qty: '2', remarks: 'Tab' },
+            { id: 'm68', expired: '10/2027', name: 'Metformin HCl 500 mg', qty: '3', remarks: 'Tab' },
+            { id: 'm69', expired: '03/2029', name: 'Concor 5mg', qty: '1', remarks: 'Tab' },
+            { id: 'm70', expired: '10/2027', name: 'Edol clorocil 1%', qty: '1', remarks: 'Ointment' },
+            { id: 'm71', expired: '06/2028', name: 'Gaviscon', qty: '2', remarks: 'Syrup' },
+            { id: 'm72', expired: '05/2028', name: 'Hamazin', qty: '1', remarks: 'Gel' },
+            { id: 'm73', expired: '03/2027', name: 'Voltaren 50g', qty: '6', remarks: 'Gel' },
+            { id: 'm74', expired: '01/2028', name: 'Fucidin SDI 15g', qty: '5', remarks: 'Ointment' },
+            { id: 'm75', expired: '09/2029', name: 'Fucidin SDI 15g (Batch B)', qty: '4', remarks: 'Cream' },
+            { id: 'm76', expired: '05/2029', name: 'Fucidin SDI 15g (Batch A)', qty: '4', remarks: 'Cream' },
+            { id: 'm77', expired: '06/2028', name: 'Hydrocortisone 1% 15g', qty: '4', remarks: 'Cream' },
+            { id: 'm78', expired: '05/2029', name: 'Betnosam SDI 15g', qty: '4', remarks: 'Cream' },
+            { id: 'm79', expired: '10/2027', name: 'Antifungal 1% 15g', qty: '3', remarks: 'Cream' },
+            { id: 'm80', expired: '05/2028', name: 'Silver MDI 40g', qty: '3', remarks: 'Cream' },
+            { id: 'm81', expired: '02/2029', name: 'Zofran syrup', qty: '3', remarks: 'Syrup' },
+            { id: 'm82', expired: '08/2028', name: 'Capoten MDI 25mg', qty: '2', remarks: 'Tab' },
+            { id: 'm83', expired: '03/2027', name: 'Nebet', qty: '1', remarks: 'Tab' },
+            { id: 'm84', expired: '01/2028', name: 'Aspirin', qty: '5', remarks: 'Tab' },
+            { id: 'm85', expired: '02/2028', name: 'Avas 40mg', qty: '2', remarks: 'Tab' },
+            { id: 'm86', expired: '11/2027', name: 'Plavix 75mg', qty: '1', remarks: 'Tab' },
+            { id: 'm87', expired: '03/2027', name: 'Ventolin', qty: '1', remarks: 'Vial' },
+            { id: 'm88', expired: '06/2031', name: 'Lidocaine spray', qty: '4', remarks: 'Spray' },
+            { id: 'm89', expired: '11/2027', name: 'Proctocinolone', qty: '2', remarks: 'Suppository' },
+            { id: 'm90', expired: '04/2029', name: 'Oral Rehydration Salts', qty: '10', remarks: 'Powder' },
+            { id: 'm91', expired: '09/2027', name: 'Neurobin Acino', qty: '21', remarks: 'Amp' },
+            { id: 'm92', expired: '12/2027', name: 'Vitamin B12', qty: '9', remarks: 'Amp' },
+            { id: 'm93', expired: '11/2027', name: 'Allergex 10mg', qty: '5', remarks: 'Amp' },
+            { id: 'm94', expired: '05/2027', name: 'Pulmicort 0.5mg Sweden', qty: '8', remarks: 'Amp' },
+            { id: 'm95', expired: '09/2027', name: 'Lidocaine 5%', qty: '1', remarks: 'Ointment' },
+            { id: 'm96', expired: '09/2027', name: 'Tranexamic 100mg', qty: '2', remarks: 'Amp' }
+        ];
+
+        const DEFAULT_EQUIPMENT = [
+            { id: 'e1', expired: '09/2028', name: 'Alcohol spray 250ml', qty: '2', remarks: 'Bottle' },
+            { id: 'e2', expired: '03/2028', name: 'Alcohol gel 1 L', qty: '8', remarks: 'Bottle' },
+            { id: 'e3', expired: '03/2029', name: 'Small Gauze swab roll', qty: '19', remarks: 'Piece' },
+            { id: 'e4', expired: '02/2029', name: 'Povidone 120ml', qty: '0', remarks: 'Spray' },
+            { id: 'e5', expired: '09/2028', name: 'Povidone 1L', qty: '1', remarks: 'Bottle' },
+            { id: 'e6', expired: '07/2030', name: 'Cotton small', qty: '6', remarks: 'Piece' },
+            { id: 'e7', expired: '07/2028', name: 'Gauze bandage', qty: '0', remarks: 'Piece' },
+            { id: 'e8', expired: '07/2029', name: 'Nylon suture 0+(-3)+(-4)', qty: '7+5+5', remarks: 'Piece' },
+            { id: 'e9', expired: '04/2028', name: 'Vicryl suture 0-2', qty: '8', remarks: 'Piece' },
+            { id: 'e10', expired: '06/2029', name: 'Foley catheter', qty: '1', remarks: 'Piece' },
+            { id: 'e11', expired: '10/2027', name: 'Urine bag', qty: '1', remarks: 'Piece' },
+            { id: 'e12', expired: '--------', name: 'Thermometer', qty: '14', remarks: 'Piece' },
+            { id: 'e13', expired: '--------', name: 'Syringe 20cc for wash', qty: '6', remarks: 'Piece' },
+            { id: 'e14', expired: '07/2030', name: 'Syringe 5ml', qty: '40', remarks: 'Piece' },
+            { id: 'e15', expired: '--------', name: 'Needle holder 18cm', qty: '1', remarks: 'Piece' },
+            { id: 'e16', expired: '--------', name: 'Kidney dish', qty: '1', remarks: 'Piece' },
+            { id: 'e17', expired: '--------', name: 'Scissor 14cm', qty: '1', remarks: 'Piece' },
+            { id: 'e18', expired: '--------', name: 'Artery forceps 14cm', qty: '1', remarks: 'Piece' },
+            { id: 'e19', expired: '--------', name: 'Scalpel handle', qty: '1', remarks: 'Piece' },
+            { id: 'e20', expired: '09/2029', name: 'Wound dressing 10*10', qty: '29', remarks: 'Piece' },
+            { id: 'e21', expired: '11/2029', name: 'Cannula fixation plaster', qty: '20', remarks: 'Piece' },
+            { id: 'e22', expired: '07/2028', name: 'Self adhesive eye pad', qty: '25', remarks: 'Piece' },
+            { id: 'e23', expired: '09/2027', name: 'First aid plaster small', qty: '5', remarks: 'Packet' },
+            { id: 'e24', expired: '05/2029', name: 'Sterile gauze swab', qty: '3', remarks: 'Box' },
+            { id: 'e25', expired: '03/2029', name: 'Big Gauze swab roll', qty: '1', remarks: 'Piece' },
+            { id: 'e26', expired: '09/2027', name: 'Gloves TP', qty: '1', remarks: 'Packet' },
+            { id: 'e27', expired: '--------', name: 'Latex surgical gloves', qty: '2', remarks: 'Box' },
+            { id: 'e28', expired: '--------', name: 'Disposable plastic gloves', qty: '1', remarks: 'Packet' },
+            { id: 'e29', expired: '11/2030', name: 'Examination Gloves', qty: '0', remarks: 'Packet' },
+            { id: 'e30', expired: '07/2028', name: 'Face mask non medical', qty: '3', remarks: 'Box' },
+            { id: 'e31', expired: '02/2030', name: 'Cannula', qty: '50', remarks: 'Piece' },
+            { id: 'e32', expired: '06/2030', name: 'IV set', qty: '14', remarks: 'Piece' },
+            { id: 'e33', expired: '--------', name: 'Supported neck', qty: '2', remarks: 'Piece' },
+            { id: 'e34', expired: '--------', name: 'Bed sheet', qty: '7', remarks: 'Piece' },
+            { id: 'e35', expired: '--------', name: 'Nebulizer mask', qty: '4', remarks: 'Piece' },
+            { id: 'e36', expired: '--------', name: 'Mask O2', qty: '6', remarks: 'Piece' },
+            { id: 'e37', expired: '06/2028', name: 'Infusion set', qty: '4', remarks: 'Piece' },
+            { id: 'e38', expired: '05/2029', name: 'Fiber glass roll', qty: '6', remarks: 'Piece' },
+            { id: 'e39', expired: '05/2029', name: 'Cotton rolls 8 inch', qty: '7', remarks: 'Piece' },
+            { id: 'e40', expired: '09/2028', name: 'PBT bandage 15cm', qty: '4', remarks: 'Piece' },
+            { id: 'e41', expired: '05/2029', name: 'Crepe bandage 15cm', qty: '11', remarks: 'Piece' },
+            { id: 'e42', expired: '05/2029', name: 'Crepe bandage 10cm', qty: '14', remarks: 'Piece' },
+            { id: 'e43', expired: '11/2028', name: 'PBT bandage 10cm', qty: '1', remarks: 'Piece' },
+            { id: 'e44', expired: '11/2029', name: 'PBT bandage 5cm', qty: '20', remarks: 'Piece' },
+            { id: 'e45', expired: '--------', name: 'Self adhesive compression bandage 7.5cm', qty: '10', remarks: 'Piece' },
+            { id: 'e46', expired: '--------', name: 'Self adhesive compression bandage 10cm', qty: '16', remarks: 'Piece' },
+            { id: 'e47', expired: '01/2030', name: 'Surgical silk tape (plaster)', qty: '1', remarks: 'Piece' },
+            { id: 'e48', expired: '03/2028', name: 'Pore tape (plaster)', qty: '2', remarks: 'Piece' },
+            { id: 'e49', expired: '07/2028', name: 'Sterile single use needle', qty: '64', remarks: 'Piece' },
+            { id: 'e50', expired: '--------', name: 'Tongue depressor', qty: '0', remarks: 'Piece' },
+            { id: 'e51', expired: '04/2028', name: 'Blood glucose test strips', qty: '8', remarks: 'Packet' },
+            { id: 'e52', expired: '02/2030', name: 'Blood Lancets', qty: '2', remarks: 'Box' },
+            { id: 'e53', expired: '--------', name: 'Glucometer', qty: '1', remarks: 'Device' },
+            { id: 'e54', expired: '--------', name: 'Mercury sphygmomanometer', qty: '2', remarks: 'Device' },
+            { id: 'e55', expired: '--------', name: 'Stethoscope', qty: '2', remarks: 'Device' },
+            { id: 'e56', expired: '--------', name: 'AED', qty: '1', remarks: 'Device' },
+            { id: 'e57', expired: '--------', name: 'Portable Surgical light', qty: '1', remarks: 'Device' },
+            { id: 'e58', expired: '--------', name: 'Oxygen bottle small', qty: '2', remarks: 'Bottle' },
+            { id: 'e59', expired: '--------', name: 'Weight measuring', qty: '2', remarks: 'Device' },
+            { id: 'e60', expired: '--------', name: 'UV sterilizer', qty: '1', remarks: 'Device' },
+            { id: 'e61', expired: '--------', name: 'Medical trolley', qty: '1', remarks: 'Vehicle' },
+            { id: 'e62', expired: '--------', name: 'Drum gauze', qty: '1', remarks: 'Piece' },
+            { id: 'e63', expired: '--------', name: 'Nebulizer CNB69018', qty: '1', remarks: 'Piece' },
+            { id: 'e64', expired: '09/2027', name: 'Safety box', qty: '1', remarks: 'Box' },
+            { id: 'e65', expired: '--------', name: 'Hot water bag', qty: '8', remarks: 'Piece' },
+            { id: 'e66', expired: '--------', name: 'Ice bag', qty: '11', remarks: 'Piece' },
+            { id: 'e67', expired: '--------', name: 'Tourniquet', qty: '4', remarks: 'Piece' },
+            { id: 'e68', expired: '09/2027', name: 'Oxygenated water 100ml', qty: '1', remarks: 'Spray' },
+            { id: 'e69', expired: '04/2030', name: 'Nasal Oxygen cannula', qty: '2', remarks: 'Piece' },
+            { id: 'e70', expired: '08/2029', name: 'Eagle plaster', qty: '19', remarks: 'Piece' },
+            { id: 'e71', expired: '--------', name: 'Nano Spray machine', qty: '1', remarks: 'Piece' },
+            { id: 'e72', expired: '11/2029', name: 'Ambu bag', qty: '1', remarks: 'Piece' },
+            { id: 'e73', expired: '--------', name: 'Pulse Oximeter', qty: '1', remarks: 'Device' },
+            { id: 'e74', expired: '--------', name: 'Standard nasal dressing', qty: '2', remarks: 'Piece' },
+            { id: 'e75', expired: '--------', name: 'Arm sling', qty: '1', remarks: 'Piece' }
+        ];
+
+        // ---------- 3. STORAGE HELPERS ----------
+        function loadStore(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) {
+                    const cloned = JSON.parse(JSON.stringify(fallback));
+                    localStorage.setItem(key, JSON.stringify(cloned));
+                    return cloned;
+                }
+                const parsed = JSON.parse(raw);
+                if (key === LS_META && parsed && typeof parsed === 'object') {
+                    return Object.assign({}, DEFAULT_META, parsed);
+                }
+                return parsed;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(fallback));
+            }
+        }
+
+        function saveStore(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); }
+            catch (e) { showToast('Storage quota warning (try a smaller logo)'); }
+        }
+
+        function escHtml(str) {
+            return String(str === null || str === undefined ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = toEnDigits(msg);
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        // ---------- 3B. PRIORITY 1: 7-DAY AUTO-BACKUP REMINDER ----------
+        let backupBannerDismissed = false;
+        const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+        function getLastBackupTs() {
+            const raw = localStorage.getItem(LS_BACKUP_TS);
+            const n = raw ? parseInt(raw, 10) : 0;
+            return isNaN(n) ? 0 : n;
+        }
+
+        function formatLastBackupText(ts) {
+            if (!ts) return 'Never';
+            const d = new Date(ts);
+            return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        }
+
+        function checkBackupReminder() {
+            const ts = getLastBackupTs();
+            const pts = loadStore(LS_PATIENTS, []);
+            const lbl = document.getElementById('lastBackupLabel');
+            if (lbl) lbl.textContent = `Last backup: ${formatLastBackupText(ts)}`;
+
+            const banner = document.getElementById('backupBanner');
+            if (!banner) return;
+            if (backupBannerDismissed) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const now = Date.now();
+            const noBackupWithRecords = !ts && pts.length > 5;
+            const overdue = ts > 0 && (now - ts) >= SEVEN_DAYS_MS;
+
+            if (noBackupWithRecords || overdue) {
+                const msgEl = document.getElementById('backupBannerMsg');
+                if (noBackupWithRecords) {
+                    msgEl.textContent = `Backup reminder: You have ${pts.length} patient records and no backup yet. Export a JSON backup to keep your data safe.`;
+                } else {
+                    const days = Math.floor((now - ts) / (24 * 60 * 60 * 1000));
+                    msgEl.textContent = `Backup reminder: It has been ${days} days since your last backup (${formatLastBackupText(ts)}).`;
+                }
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function dismissBackupBanner() {
+            backupBannerDismissed = true;
+            document.getElementById('backupBanner').classList.add('hidden');
+        }
+
+        // ---------- 3C. PRIORITY 1: OPTIONAL 4-DIGIT APP LOCK PIN (OFFLINE PURE-JS HASH) ----------
+        let pinEntry = '';
+
+        function hashPinOffline(pin) {
+            // Pure-JS deterministic hash (works offline even over file:// without SubtleCrypto)
+            const salted = 'RigMed::v3::' + String(pin || '') + '::ClinicLock';
+            let h1 = 0xdeadbeef ^ salted.length;
+            let h2 = 0x41c6ce57 ^ salted.length;
+            for (let i = 0; i < salted.length; i++) {
+                const ch = salted.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+        }
+
+        function getPinConfig() {
+            try {
+                const raw = localStorage.getItem(LS_APP_PIN);
+                if (!raw) return { enabled: false, hash: '' };
+                const parsed = JSON.parse(raw);
+                return { enabled: !!(parsed && parsed.enabled && parsed.hash), hash: (parsed && parsed.hash) || '' };
+            } catch (e) {
+                return { enabled: false, hash: '' };
+            }
+        }
+
+        function savePinConfig(cfg) {
+            try { localStorage.setItem(LS_APP_PIN, JSON.stringify(cfg)); } catch (e) {}
+            updatePinUiState();
+        }
+
+        function updatePinUiState() {
+            const cfg = getPinConfig();
+            const quickBtn = document.getElementById('quickLockBtn');
+            if (quickBtn) quickBtn.classList.toggle('hidden', !cfg.enabled);
+
+            const badge = document.getElementById('pinStatusBadge');
+            const toggle = document.getElementById('pinEnableToggle');
+            const wrap = document.getElementById('pinInputsWrap');
+            if (badge) {
+                badge.textContent = cfg.enabled ? 'Enabled' : 'Disabled';
+                badge.className = cfg.enabled ? 'pill pill-ok' : 'pill pill-warn';
+            }
+            if (toggle) toggle.checked = cfg.enabled;
+            if (wrap) wrap.classList.toggle('hidden', !cfg.enabled && !(toggle && toggle.checked));
+        }
+
+        function onPinNumericOnly(el) {
+            el.value = toEnDigits(el.value).replace(/\D/g, '').slice(0, 4);
+        }
+
+        function onPinToggleChange() {
+            const toggle = document.getElementById('pinEnableToggle');
+            const wrap = document.getElementById('pinInputsWrap');
+            if (toggle.checked) {
+                wrap.classList.remove('hidden');
+            } else {
+                savePinConfig({ enabled: false, hash: '' });
+                document.getElementById('newPinInput').value = '';
+                document.getElementById('confirmPinInput').value = '';
+                wrap.classList.add('hidden');
+                showToast('PIN Lock disabled');
+            }
+        }
+
+        function savePinSetting() {
+            const p1 = toEnDigits(document.getElementById('newPinInput').value).trim();
+            const p2 = toEnDigits(document.getElementById('confirmPinInput').value).trim();
+            const cfg = getPinConfig();
+
+            if (!p1 && !p2 && cfg.enabled) {
+                showToast('Existing PIN kept active');
+                return;
+            }
+            if (!/^\d{4}$/.test(p1)) {
+                showToast('Enter a valid 4-digit PIN');
+                document.getElementById('newPinInput').focus();
+                return;
+            }
+            if (p1 !== p2) {
+                showToast('PIN confirmation does not match');
+                document.getElementById('confirmPinInput').focus();
+                return;
+            }
+            savePinConfig({ enabled: true, hash: hashPinOffline(p1) });
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('confirmPinInput').value = '';
+            showToast('4-digit PIN saved & enabled');
+        }
+
+        function renderPinDots(isError = false) {
+            const dots = document.querySelectorAll('#pinDots .pin-dot');
+            dots.forEach((d, i) => {
+                d.classList.toggle('filled', i < pinEntry.length && !isError);
+                d.classList.toggle('error', isError);
+            });
+        }
+
+        function lockAppNow() {
+            const cfg = getPinConfig();
+            if (!cfg.enabled) return;
+            const meta = loadStore(LS_META, DEFAULT_META);
+            document.getElementById('lockTitle').textContent = toEnDigits(meta.companyName || 'RigMed Locked');
+            const badge = document.getElementById('lockLogoBadge');
+            if (meta.logoDataUrl) {
+                badge.innerHTML = `<img src="${meta.logoDataUrl}" alt="Logo">`;
+            } else {
+                badge.innerHTML = '&#128274;';
+            }
+            pinEntry = '';
+            document.getElementById('lockError').textContent = '';
+            renderPinDots(false);
+            document.getElementById('lockOverlay').classList.add('open');
+        }
+
+        function pressPinKey(digit) {
+            const overlay = document.getElementById('lockOverlay');
+            if (!overlay.classList.contains('open')) return;
+            if (pinEntry.length >= 4) return;
+            pinEntry += digit;
+            document.getElementById('lockError').textContent = '';
+            renderPinDots(false);
+
+            if (pinEntry.length === 4) {
+                const cfg = getPinConfig();
+                if (hashPinOffline(pinEntry) === cfg.hash) {
+                    setTimeout(() => {
+                        overlay.classList.remove('open');
+                        pinEntry = '';
+                        renderPinDots(false);
+                    }, 120);
+                } else {
+                    renderPinDots(true);
+                    document.getElementById('lockError').textContent = 'Incorrect PIN. Try again.';
+                    const card = document.getElementById('lockCard');
+                    card.classList.remove('shake');
+                    void card.offsetWidth;
+                    card.classList.add('shake');
+                    setTimeout(() => {
+                        pinEntry = '';
+                        renderPinDots(false);
+                    }, 480);
+                }
+            }
+        }
+
+        function backspacePinEntry() {
+            if (pinEntry.length > 0) {
+                pinEntry = pinEntry.slice(0, -1);
+                renderPinDots(false);
+            }
+        }
+
+        function clearPinEntry() {
+            pinEntry = '';
+            document.getElementById('lockError').textContent = '';
+            renderPinDots(false);
+        }
+
+        // ---------- 3D. PRIORITY 2: QUICK DIAGNOSIS TEMPLATES ----------
+        function applyQuickDiagnosis(term) {
+            const input = document.getElementById('ptComplaint');
+            if (!input) return;
+            const current = toEnDigits(input.value).trim();
+            if (!current) {
+                input.value = term;
+            } else {
+                const existing = current.split(',').map(s => s.trim().toLowerCase());
+                if (!existing.includes(term.toLowerCase())) {
+                    input.value = `${current}, ${term}`;
+                }
+            }
+            input.focus();
+        }
+
+        // ---------- 3E. PRIORITY 3: EXCEL (UTF-8 BOM CSV) EXPORT ----------
+        function csvEscape(val) {
+            const s = toEnDigits(String(val === null || val === undefined ? '' : val));
+            if (/[",\r\n]/.test(s)) {
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+        }
+
+        function downloadCsvFile(filename, headers, rows) {
+            const lines = [];
+            lines.push(headers.map(csvEscape).join(','));
+            rows.forEach(row => lines.push(row.map(csvEscape).join(',')));
+            // Prepend UTF-8 BOM (\uFEFF) so Microsoft Excel displays Arabic text properly
+            const csvContent = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('CSV exported: ' + filename);
+        }
+
+        function exportPatientsCSV() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const list = getFilteredPatients();
+            const headers = [
+                'Sr', 'Patient name', 'Position (company)', 'Date & Time',
+                'Chief complaint (diagnosis)', 'Intervention (medicine)', 'Dosage'
+            ];
+            const rows = list.map((p, idx) => {
+                const ints = Array.isArray(p.interventions) ? p.interventions : [];
+                const intCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${it.name || '-'}`).join(' | ');
+                const doseCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${formatDosage(it)}`).join(' | ');
+                return [String(idx + 1), p.name || '', p.position || '', p.timeDay || '', p.complaint || '', intCol, doseCol];
+            });
+            const showAll = document.getElementById('ptShowAll').checked;
+            const periodPart = showAll ? 'All_Months' : `${MONTHS[meta.month]}_${meta.year}`;
+            downloadCsvFile(`${safeFilenamePart(meta.rig)}_Daily_Patients_${periodPart}.csv`, headers, rows);
+        }
+
+        function exportInventoryCSV(type) {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const isMed = type === 'medicine';
+            const items = loadStore(isMed ? LS_MEDICINES : LS_EQUIPMENT, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
+            const headers = [
+                'Sr', 'Expired', isMed ? 'Medicine name' : 'Medicine equipment or item name',
+                'Quantity in stock', 'Remarks', 'Status'
+            ];
+            const rows = items.map((it, idx) => {
+                const st = getItemStatus(it);
+                let statusTxt = 'OK';
+                if (st.isZero) statusTxt = 'Out of Stock';
+                else if (st.isLow) statusTxt = 'Low Stock';
+                if (st.isExpSoon) statusTxt += st.expDays < 0 ? ' / Expired' : ` / Exp in ${st.expDays}d`;
+                return [String(idx + 1), it.expired || '--------', it.name || '', String(it.qty || '0'), it.remarks || '', statusTxt];
+            });
+            downloadCsvFile(`${safeFilenamePart(meta.rig)}_${isMed ? 'Medicine' : 'Equipment'}_Inventory_${MONTHS[meta.month]}_${meta.year}.csv`, headers, rows);
+        }
+
+        // ---------- 4. CUSTOM ENGLISH DATE PICKER ----------
+        let dpTargetId = null;
+        let dpMode = 'dmy';
+
+        function daysInMonth(month0, year) {
+            return new Date(year, month0 + 1, 0).getDate();
+        }
+
+        function populateDpDays(maxDays, selectedDay) {
+            const daySel = document.getElementById('dpDay');
+            let html = '';
+            for (let d = 1; d <= maxDays; d++) {
+                html += `<option value="${d}">${pad2(d)}</option>`;
+            }
+            daySel.innerHTML = html;
+            daySel.value = String(Math.min(Math.max(1, selectedDay), maxDays));
+        }
+
+        function openDatePicker(targetId, mode = 'dmy') {
+            dpTargetId = targetId;
+            dpMode = mode;
+            const now = new Date();
+            let selD = now.getDate(), selM = now.getMonth(), selY = now.getFullYear();
+
+            const rawVal = toEnDigits((document.getElementById(targetId).value || '').trim());
+            if (mode === 'dmy') {
+                const m = rawVal.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                if (m) {
+                    selD = parseInt(m[1], 10);
+                    selM = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+                    selY = parseInt(m[3], 10);
+                }
+            } else {
+                const m = rawVal.match(/^(\d{1,2})\/(\d{4})$/);
+                if (m) {
+                    selM = Math.max(0, Math.min(11, parseInt(m[1], 10) - 1));
+                    selY = parseInt(m[2], 10);
+                }
+            }
+
+            const moSel = document.getElementById('dpMonth');
+            moSel.innerHTML = MONTHS.map((name, i) => `<option value="${i}">${pad2(i + 1)} - ${name}</option>`).join('');
+            moSel.value = String(selM);
+
+            const yrSel = document.getElementById('dpYear');
+            const minY = Math.min(2020, selY - 5);
+            const maxY = Math.max(2040, selY + 10);
+            let yHtml = '';
+            for (let y = minY; y <= maxY; y++) yHtml += `<option value="${y}">${y}</option>`;
+            yrSel.innerHTML = yHtml;
+            yrSel.value = String(selY);
+
+            document.getElementById('dpDayWrap').classList.toggle('hidden', mode === 'my');
+            document.getElementById('dpGrid').style.gridTemplateColumns = mode === 'my' ? '1.4fr 1fr' : '1fr 1.4fr 1fr';
+            document.getElementById('dpModalTitle').textContent = mode === 'my' ? 'Select Month & Year' : 'Select Day, Month & Year';
+
+            populateDpDays(daysInMonth(selM, selY), selD);
+            updateDatePickerPreview();
+            document.getElementById('datePickerModal').classList.add('open');
+        }
+
+        function onDpMonthYearChange() {
+            const m = parseInt(document.getElementById('dpMonth').value, 10);
+            const y = parseInt(document.getElementById('dpYear').value, 10);
+            const curD = parseInt(document.getElementById('dpDay').value || '1', 10);
+            populateDpDays(daysInMonth(m, y), curD);
+            updateDatePickerPreview();
+        }
+
+        function updateDatePickerPreview() {
+            const m = parseInt(document.getElementById('dpMonth').value, 10) + 1;
+            const y = parseInt(document.getElementById('dpYear').value, 10);
+            if (dpMode === 'my') {
+                document.getElementById('dpPreview').textContent = `${pad2(m)}/${y}`;
+            } else {
+                const d = parseInt(document.getElementById('dpDay').value || '1', 10);
+                document.getElementById('dpPreview').textContent = `${pad2(d)}/${pad2(m)}/${y}`;
+            }
+        }
+
+        function setDatePickerToday() {
+            const now = new Date();
+            document.getElementById('dpMonth').value = String(now.getMonth());
+            document.getElementById('dpYear').value = String(now.getFullYear());
+            populateDpDays(daysInMonth(now.getMonth(), now.getFullYear()), now.getDate());
+            updateDatePickerPreview();
+        }
+
+        function applyDatePicker() {
+            if (!dpTargetId) return;
+            const val = document.getElementById('dpPreview').textContent;
+            const el = document.getElementById(dpTargetId);
+            if (el) {
+                el.value = toEnDigits(val);
+                if (dpTargetId === 'metaDate') saveMeta();
+            }
+            closeDatePicker();
+        }
+
+        function closeDatePicker() {
+            document.getElementById('datePickerModal').classList.remove('open');
+            dpTargetId = null;
+        }
+
+        // ---------- 5. COMPANY LOGO UPLOAD (JPEG FOR OFFLINE PDF 1.4) ----------
+        let tempLogoDataUrl = null;
+        let tempLogoW = 0;
+        let tempLogoH = 0;
+
+        function renderLogoBox(containerEl, meta, fallbackText) {
+            if (meta && meta.logoDataUrl) {
+                containerEl.classList.add('has-logo');
+                containerEl.innerHTML = `<img src="${meta.logoDataUrl}" alt="Logo">`;
+            } else {
+                containerEl.classList.remove('has-logo');
+                containerEl.textContent = toEnDigits(fallbackText || '+').slice(0, 3) || '+';
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 220;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = maxDim / Math.max(w, h);
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    tempLogoDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                    tempLogoW = w;
+                    tempLogoH = h;
+                    const preview = document.getElementById('settingsLogoPreview');
+                    preview.innerHTML = `<img src="${tempLogoDataUrl}" alt="Logo preview">`;
+                    document.getElementById('removeLogoBtn').classList.remove('hidden');
+                    showToast('Logo loaded — tap Save Settings');
+                };
+                img.onerror = function () { showToast('Could not read image file'); };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeCompanyLogo() {
+            tempLogoDataUrl = '';
+            tempLogoW = 0;
+            tempLogoH = 0;
+            const preview = document.getElementById('settingsLogoPreview');
+            preview.textContent = toEnDigits(document.getElementById('setIconText').value || '+').slice(0, 3) || '+';
+            document.getElementById('removeLogoBtn').classList.add('hidden');
+        }
+
+        // ---------- 6. METADATA, BRANDING & PERIOD ----------
+        function applyBranding(meta) {
+            const company = toEnDigits(meta.companyName || 'Clinic Management System');
+            const iconTxt = toEnDigits(meta.iconText || '+').slice(0, 3) || '+';
+            document.title = company;
+            document.getElementById('brandTitle').textContent = company;
+            renderLogoBox(document.getElementById('brandIcon'), meta, iconTxt);
+            document.getElementById('brandSubText').textContent = `${toEnDigits(meta.rig)} \u2022 ${toEnDigits(meta.well)} \u2022 Offline-First`;
+            document.getElementById('appFooter').textContent = `${company} — Offline-First (Local Storage + Pure-JS PDF 1.4 Generator)`;
+        }
+
+        function renderMeta() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const dispReportDate = isoToDisplayDate(meta.reportDate || '');
+            if (dispReportDate !== meta.reportDate) {
+                meta.reportDate = dispReportDate;
+                saveStore(LS_META, meta);
+            }
+            applyBranding(meta);
+            document.getElementById('metaRig').value = toEnDigits(meta.rig);
+            document.getElementById('metaWell').value = toEnDigits(meta.well);
+            document.getElementById('metaDate').value = dispReportDate;
+            document.getElementById('metaPreparedBy').value = toEnDigits(meta.preparedBy || '');
+            document.getElementById('metaHse').value = toEnDigits(meta.hseOfficer || '');
+            document.getElementById('metaRigManager').value = toEnDigits(meta.rigManager || '');
+            document.getElementById('monthSelect').value = String(meta.month);
+            document.getElementById('yearLabel').textContent = toEnDigits(meta.year);
+            document.getElementById('ptMonthLabel').textContent = `${MONTHS[meta.month]} ${toEnDigits(meta.year)}`;
+        }
+
+        function saveMeta() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            meta.rig = toEnDigits(document.getElementById('metaRig').value);
+            meta.well = toEnDigits(document.getElementById('metaWell').value);
+            meta.reportDate = toEnDigits(document.getElementById('metaDate').value);
+            meta.preparedBy = toEnDigits(document.getElementById('metaPreparedBy').value);
+            meta.hseOfficer = toEnDigits(document.getElementById('metaHse').value);
+            meta.rigManager = toEnDigits(document.getElementById('metaRigManager').value);
+            saveStore(LS_META, meta);
+            applyBranding(meta);
+        }
+
+        function onPeriodChange() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            meta.month = parseInt(document.getElementById('monthSelect').value, 10);
+            saveStore(LS_META, meta);
+            document.getElementById('ptMonthLabel').textContent = `${MONTHS[meta.month]} ${toEnDigits(meta.year)}`;
+            renderPatients();
+        }
+
+        function changeYear(delta) {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            meta.year = Number(meta.year) + delta;
+            saveStore(LS_META, meta);
+            renderMeta();
+            renderPatients();
+        }
+
+        // ---------- 7. SETTINGS MODAL & JSON BACKUP ----------
+        function openSettingsModal() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            tempLogoDataUrl = undefined;
+            tempLogoW = meta.logoWidth || 0;
+            tempLogoH = meta.logoHeight || 0;
+            document.getElementById('setCompanyName').value = toEnDigits(meta.companyName || '');
+            document.getElementById('setRig').value = toEnDigits(meta.rig || '');
+            document.getElementById('setWell').value = toEnDigits(meta.well || '');
+            document.getElementById('setIconText').value = toEnDigits(meta.iconText || '+');
+            renderLogoBox(document.getElementById('settingsLogoPreview'), meta, meta.iconText || '+');
+            document.getElementById('removeLogoBtn').classList.toggle('hidden', !meta.logoDataUrl);
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('confirmPinInput').value = '';
+            updatePinUiState();
+            checkBackupReminder();
+            document.getElementById('settingsModal').classList.add('open');
+        }
+
+        function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
+
+        function saveSettingsForm(e) {
+            e.preventDefault();
+            const meta = loadStore(LS_META, DEFAULT_META);
+            meta.companyName = toEnDigits(document.getElementById('setCompanyName').value.trim()) || 'Clinic Management System';
+            meta.rig = toEnDigits(document.getElementById('setRig').value.trim()) || '-';
+            meta.well = toEnDigits(document.getElementById('setWell').value.trim()) || '-';
+            meta.iconText = toEnDigits(document.getElementById('setIconText').value.trim()).slice(0, 3) || '+';
+            if (tempLogoDataUrl !== undefined) {
+                meta.logoDataUrl = tempLogoDataUrl;
+                meta.logoWidth = tempLogoW;
+                meta.logoHeight = tempLogoH;
+            }
+            saveStore(LS_META, meta);
+            closeSettingsModal();
+            renderMeta();
+            showToast('Company, logo & site settings saved');
+        }
+
+        function exportBackupJson() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const nowTs = Date.now();
+            const payload = {
+                version: 3,
+                exportedAt: new Date(nowTs).toISOString(),
+                meta,
+                patients: loadStore(LS_PATIENTS, []),
+                medicines: loadStore(LS_MEDICINES, DEFAULT_MEDICINES),
+                equipment: loadStore(LS_EQUIPMENT, DEFAULT_EQUIPMENT)
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Clinic_Backup_${safeFilenamePart(meta.rig)}_${safeFilenamePart(meta.well)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            try { localStorage.setItem(LS_BACKUP_TS, String(nowTs)); } catch (e) {}
+            backupBannerDismissed = false;
+            checkBackupReminder();
+            showToast('Backup exported & timestamp updated');
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const data = JSON.parse(String(ev.target.result));
+                    if (!data || typeof data !== 'object') throw new Error('Invalid');
+                    if (data.meta) saveStore(LS_META, Object.assign({}, DEFAULT_META, data.meta));
+                    if (Array.isArray(data.patients)) saveStore(LS_PATIENTS, data.patients);
+                    if (Array.isArray(data.medicines)) saveStore(LS_MEDICINES, data.medicines);
+                    if (Array.isArray(data.equipment)) saveStore(LS_EQUIPMENT, data.equipment);
+                    closeSettingsModal();
+                    renderAll();
+                    showToast('Backup restored successfully');
+                } catch (err) {
+                    showToast('Invalid backup file');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ---------- 8. TABS & PRINT ----------
+        let currentTab = 'patients';
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        }
+
+        function printCurrentTab() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const titles = {
+                patients: 'Daily Patients Record',
+                medicines: 'Monthly Medicine Inventory Record',
+                equipment: 'Monthly Medical Equipment & Item Inventory Record'
+            };
+            document.getElementById('printTitle').textContent = titles[currentTab] || 'Clinic Report';
+            document.getElementById('printCompany').textContent = meta.companyName || '';
+            document.getElementById('printRig').textContent = `Rig: ${meta.rig}`;
+            document.getElementById('printWell').textContent = `Well: ${meta.well}`;
+            document.getElementById('printPeriod').textContent = `${MONTHS[meta.month]} ${toEnDigits(meta.year)}`;
+            const pLogo = document.getElementById('printLogoImg');
+            if (meta.logoDataUrl) {
+                pLogo.src = meta.logoDataUrl;
+                pLogo.classList.remove('hidden');
+            } else {
+                pLogo.classList.add('hidden');
+            }
+            window.print();
+        }
+
+        // ---------- 9. CONFIRMATION MODAL ----------
+        let pendingConfirmAction = null;
+        function openConfirmModal(title, message, onConfirm, okLabel = 'Delete') {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmOkBtn').textContent = okLabel;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirmModal').classList.add('open');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('open');
+            pendingConfirmAction = null;
+        }
+        document.getElementById('confirmOkBtn').addEventListener('click', function () {
+            const fn = pendingConfirmAction;
+            closeConfirmModal();
+            if (typeof fn === 'function') fn();
+        });
+
+        // ---------- 10. DATE / TIME HELPERS ----------
+        function setNowDateTime() {
+            const now = new Date();
+            document.getElementById('ptDate').value = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
+            document.getElementById('ptTime').value = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        }
+
+        function formatDisplayDateTime(dispDate, hhmm) {
+            const d = toEnDigits(dispDate || '').trim();
+            const t = toEnDigits(hhmm || '').trim();
+            if (d && t) return `${d} ${t}`;
+            return d || t || '';
+        }
+
+        // ---------- 11. MULTIPLE INTERVENTIONS ----------
+        let rowSeq = 0;
+        let activePickerRowId = null;
+
+        function buildOptionsHtml(list, placeholder) {
+            return `<option value="">${placeholder}</option>` + list.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+        }
+
+        function addInterventionRow(name = '', qty = '', unit = '', freq = '') {
+            rowSeq++;
+            const rowId = 'intRow_' + rowSeq;
+            const container = document.getElementById('interventionRows');
+            const row = document.createElement('div');
+            row.id = rowId;
+            row.className = 'int-row';
+            row.innerHTML = `
+                <div class="int-name-wrap">
+                    <input type="text" data-field="name" class="input" value="${escHtml(toEnDigits(name))}" placeholder="Medicine / item / procedure...">
+                    <button type="button" class="int-pick-btn" onclick="openPickerModal('${rowId}')" title="Search list">&#9662;</button>
+                </div>
+                <input type="text" inputmode="decimal" data-field="qty" class="input num" style="text-align:center;" value="${escHtml(toEnDigits(qty))}" placeholder="Qty">
+                <select data-field="unit" class="select">${buildOptionsHtml(DOSAGE_UNITS, 'Unit...')}</select>
+                <input type="text" list="freqOptionsList" data-field="freq" class="input num" value="${escHtml(toEnDigits(freq))}" placeholder="Freq (opt.)">
+                <div class="int-remove-cell">
+                    <button type="button" class="btn btn-danger-soft btn-icon" onclick="removeInterventionRow('${rowId}')" title="Remove row">&times;</button>
+                </div>
+            `;
+            container.appendChild(row);
+            if (unit) row.querySelector('[data-field="unit"]').value = unit;
+            if (!document.getElementById('freqOptionsList')) {
+                const dl = document.createElement('datalist');
+                dl.id = 'freqOptionsList';
+                dl.innerHTML = FREQ_OPTIONS.map(f => `<option value="${escHtml(f)}">`).join('');
+                document.body.appendChild(dl);
+            }
+        }
+
+        function removeInterventionRow(rowId) {
+            const container = document.getElementById('interventionRows');
+            const el = document.getElementById(rowId);
+            if (!el) return;
+            if (container.children.length <= 1) {
+                el.querySelectorAll('input, select').forEach(x => x.value = '');
+                return;
+            }
+            el.remove();
+        }
+
+        function collectInterventions() {
+            return Array.from(document.getElementById('interventionRows').children).map(row => {
+                const name = toEnDigits(row.querySelector('[data-field="name"]').value.trim());
+                const qty = toEnDigits(row.querySelector('[data-field="qty"]').value.trim());
+                const unit = row.querySelector('[data-field="unit"]').value;
+                const freq = toEnDigits(row.querySelector('[data-field="freq"]').value.trim());
+                if (!name && !qty && !unit && !freq) return null;
+                return { name: name || '-', qty, unit, freq };
+            }).filter(Boolean);
+        }
+
+        function formatDosage(it) {
+            const base = [toEnDigits(it.qty || ''), it.unit || ''].filter(Boolean).join(' ');
+            const freq = toEnDigits(it.freq || '');
+            if (base && freq) return `${base} (${freq})`;
+            return base || freq || '-';
+        }
+
+        // ---------- 12. SEARCHABLE PICKER MODAL ----------
+        function openPickerModal(rowId) {
+            activePickerRowId = rowId;
+            document.getElementById('pickerSearch').value = '';
+            renderPickerList();
+            document.getElementById('pickerModal').classList.add('open');
+            setTimeout(() => document.getElementById('pickerSearch').focus(), 50);
+        }
+        function closePickerModal() { document.getElementById('pickerModal').classList.remove('open'); }
+        function pickIntervention(name) {
+            if (activePickerRowId) {
+                const row = document.getElementById(activePickerRowId);
+                if (row) row.querySelector('[data-field="name"]').value = toEnDigits(name);
+            }
+            closePickerModal();
+        }
+        function renderPickerList() {
+            const q = toEnDigits(document.getElementById('pickerSearch').value).trim().toLowerCase();
+            const meds = loadStore(LS_MEDICINES, DEFAULT_MEDICINES);
+            const eqs = loadStore(LS_EQUIPMENT, DEFAULT_EQUIPMENT);
+            const match = s => !q || String(s).toLowerCase().includes(q);
+            const mF = meds.filter(m => match(m.name) || match(m.remarks));
+            const eF = eqs.filter(e => match(e.name) || match(e.remarks));
+            const pF = COMMON_PROCEDURES.filter(p => match(p));
+            let html = '';
+            if (mF.length) {
+                html += `<div class="picker-group-title">Medicines (${mF.length})</div>`;
+                html += mF.map(m => `<button type="button" class="picker-item" onclick="pickIntervention('${escHtml(m.name).replace(/'/g, '&#39;')}')"><span><b>${escHtml(toEnDigits(m.name))}</b></span><span class="pill ${String(m.qty).trim() === '0' ? 'pill-danger' : 'pill-ok'} num">${escHtml(toEnDigits(m.qty))} ${escHtml(m.remarks)}</span></button>`).join('');
+            }
+            if (eF.length) {
+                html += `<div class="picker-group-title">Equipment / Items (${eF.length})</div>`;
+                html += eF.map(e => `<button type="button" class="picker-item" onclick="pickIntervention('${escHtml(e.name).replace(/'/g, '&#39;')}')"><span>${escHtml(toEnDigits(e.name))}</span><span class="pill ${String(e.qty).trim() === '0' ? 'pill-danger' : 'pill-ok'} num">${escHtml(toEnDigits(e.qty))} ${escHtml(e.remarks)}</span></button>`).join('');
+            }
+            if (pF.length) {
+                html += `<div class="picker-group-title">Common Nursing Procedures (${pF.length})</div>`;
+                html += pF.map(p => `<button type="button" class="picker-item" onclick="pickIntervention('${escHtml(p).replace(/'/g, '&#39;')}')"><span>${escHtml(p)}</span><span class="pill pill-warn">Procedure</span></button>`).join('');
+            }
+            document.getElementById('pickerList').innerHTML = html || '<div class="empty-state">No matches found.</div>';
+        }
+
+        // ---------- 13. PATIENTS CRUD & STOCK DEDUCTION ----------
+        function resetPatientForm() {
+            document.getElementById('patientForm').reset();
+            document.getElementById('editingPatientId').value = '';
+            document.getElementById('patientFormTitle').textContent = 'Add Patient Encounter';
+            document.getElementById('patientSubmitBtn').textContent = 'Add Entry';
+            document.getElementById('deductStockWrap').classList.remove('hidden');
+            setNowDateTime();
+            const c = document.getElementById('interventionRows');
+            c.innerHTML = '';
+            addInterventionRow();
+        }
+
+        function deductMatchingStock(interventions) {
+            let meds = loadStore(LS_MEDICINES, DEFAULT_MEDICINES);
+            let eqs = loadStore(LS_EQUIPMENT, DEFAULT_EQUIPMENT);
+            let changedM = false, changedE = false, deducted = 0;
+
+            interventions.forEach(it => {
+                const nameKey = String(it.name || '').trim().toLowerCase();
+                const q = parseInt(toEnDigits(it.qty || ''), 10);
+                if (!nameKey || isNaN(q) || q <= 0) return;
+
+                const mi = meds.findIndex(m => m.name.trim().toLowerCase() === nameKey);
+                if (mi !== -1) {
+                    const cur = getQtyNum(meds[mi].qty);
+                    if (cur !== null) {
+                        meds[mi].qty = String(Math.max(0, cur - q));
+                        changedM = true;
+                        deducted++;
+                        return;
+                    }
+                }
+                const ei = eqs.findIndex(e => e.name.trim().toLowerCase() === nameKey);
+                if (ei !== -1) {
+                    const cur = getQtyNum(eqs[ei].qty);
+                    if (cur !== null) {
+                        eqs[ei].qty = String(Math.max(0, cur - q));
+                        changedE = true;
+                        deducted++;
+                    }
+                }
+            });
+
+            if (changedM) { saveStore(LS_MEDICINES, meds); renderMedicines(); }
+            if (changedE) { saveStore(LS_EQUIPMENT, eqs); renderEquipment(); }
+            return deducted;
+        }
+
+        function submitPatientForm(e) {
+            e.preventDefault();
+            const editingId = document.getElementById('editingPatientId').value;
+            const rawDate = toEnDigits(document.getElementById('ptDate').value.trim());
+            const isoDate = displayDateToIso(rawDate);
+            if (!isoDate) {
+                showToast('Enter valid date as DD/MM/YYYY');
+                document.getElementById('ptDate').focus();
+                return;
+            }
+            const dispDate = isoToDisplayDate(isoDate);
+            const hhmm = toEnDigits(document.getElementById('ptTime').value.trim());
+            const parts = isoDate.split('-').map(Number);
+            const interventions = collectInterventions();
+
+            const record = {
+                id: editingId || ('pt_' + Date.now()),
+                year: parts[0],
+                month: parts[1] - 1,
+                isoDate,
+                displayDate: dispDate,
+                time: hhmm,
+                timeDay: formatDisplayDateTime(dispDate, hhmm),
+                name: toEnDigits(document.getElementById('ptName').value.trim()),
+                position: toEnDigits(document.getElementById('ptPosition').value.trim()),
+                complaint: toEnDigits(document.getElementById('ptComplaint').value.trim()),
+                interventions
+            };
+
+            const pts = loadStore(LS_PATIENTS, []);
+            if (editingId) {
+                const idx = pts.findIndex(p => p.id === editingId);
+                if (idx !== -1) pts[idx] = record;
+                showToast('Patient entry updated');
+            } else {
+                pts.push(record);
+                const doDeduct = document.getElementById('deductStockChk').checked;
+                const dCount = doDeduct ? deductMatchingStock(interventions) : 0;
+                showToast(dCount ? `Patient added & ${dCount} stock item(s) updated` : 'Patient entry added');
+            }
+            saveStore(LS_PATIENTS, pts);
+            resetPatientForm();
+            renderPatients();
+            checkBackupReminder();
+        }
+
+        function editPatient(id) {
+            const p = loadStore(LS_PATIENTS, []).find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('editingPatientId').value = p.id;
+            document.getElementById('patientFormTitle').textContent = 'Edit Patient Encounter';
+            document.getElementById('patientSubmitBtn').textContent = 'Save Changes';
+            document.getElementById('deductStockWrap').classList.add('hidden');
+            document.getElementById('ptName').value = toEnDigits(p.name);
+            document.getElementById('ptPosition').value = toEnDigits(p.position);
+            document.getElementById('ptDate').value = toEnDigits(p.displayDate || isoToDisplayDate(p.isoDate || ''));
+            document.getElementById('ptTime').value = toEnDigits(p.time || '');
+            document.getElementById('ptComplaint').value = toEnDigits(p.complaint);
+            const c = document.getElementById('interventionRows');
+            c.innerHTML = '';
+            const list = Array.isArray(p.interventions) && p.interventions.length ? p.interventions : [];
+            if (list.length) list.forEach(it => addInterventionRow(it.name || '', it.qty || '', it.unit || '', it.freq || ''));
+            else addInterventionRow();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deletePatient(id) {
+            const pts = loadStore(LS_PATIENTS, []);
+            const target = pts.find(p => p.id === id);
+            openConfirmModal(
+                'Delete Patient Entry?',
+                `Delete record for "${target ? target.name : 'this patient'}"? This cannot be undone.`,
+                () => {
+                    saveStore(LS_PATIENTS, pts.filter(p => p.id !== id));
+                    renderPatients();
+                    checkBackupReminder();
+                    showToast('Entry deleted');
+                },
+                'Delete'
+            );
+        }
+
+        function askClearMonthPatients() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const pts = loadStore(LS_PATIENTS, []);
+            const count = pts.filter(p => Number(p.year) === Number(meta.year) && Number(p.month) === Number(meta.month)).length;
+            if (!count) { showToast('No entries in this month'); return; }
+            openConfirmModal(
+                `Clear ${MONTHS[meta.month]} ${toEnDigits(meta.year)}?`,
+                `Delete all ${count} patient entries for ${MONTHS[meta.month]} ${toEnDigits(meta.year)}?`,
+                () => {
+                    saveStore(LS_PATIENTS, pts.filter(p => !(Number(p.year) === Number(meta.year) && Number(p.month) === Number(meta.month))));
+                    renderPatients();
+                    checkBackupReminder();
+                    showToast(`Cleared ${MONTHS[meta.month]} ${toEnDigits(meta.year)} entries`);
+                },
+                'Clear Month'
+            );
+        }
+
+        function getFilteredPatients() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const showAll = document.getElementById('ptShowAll').checked;
+            const q = toEnDigits(document.getElementById('ptSearch').value).trim().toLowerCase();
+            return loadStore(LS_PATIENTS, []).filter(p => {
+                if (!(showAll || (Number(p.year) === Number(meta.year) && Number(p.month) === Number(meta.month)))) return false;
+                if (!q) return true;
+                const intNames = (p.interventions || []).map(i => i.name).join(' ');
+                return `${p.name} ${p.position} ${p.complaint} ${intNames}`.toLowerCase().includes(q);
+            });
+        }
+
+        function renderPatients() {
+            const list = getFilteredPatients();
+            document.getElementById('ptCount').textContent = toEnDigits(list.length);
+            document.getElementById('badgePatients').textContent = toEnDigits(list.length);
+            const tbody = document.getElementById('patientsTbody');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No patient encounters recorded for this month yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map((p, idx) => {
+                const ints = Array.isArray(p.interventions) ? p.interventions : [];
+                const intHtml = ints.length ? ints.map((it, n) => `<div class="stack-line"><span class="stack-idx num">${ints.length > 1 ? (n + 1) + '.' : '&bull;'}</span>${escHtml(toEnDigits(it.name))}</div>`).join('') : '<span style="color:var(--text-soft);">-</span>';
+                const doseHtml = ints.length ? ints.map((it, n) => `<div class="stack-line num"><span class="stack-idx">${ints.length > 1 ? (n + 1) + '.' : '&bull;'}</span>${escHtml(formatDosage(it))}</div>`).join('') : '<span style="color:var(--text-soft);">-</span>';
+                return `
+                    <tr>
+                        <td style="text-align:center;font-weight:700;" class="num">${toEnDigits(idx + 1)}</td>
+                        <td style="font-weight:700;">${escHtml(toEnDigits(p.name))}</td>
+                        <td>${escHtml(toEnDigits(p.position || '-'))}</td>
+                        <td class="num" style="white-space:nowrap;font-size:12px;">${escHtml(toEnDigits(p.timeDay))}</td>
+                        <td>${escHtml(toEnDigits(p.complaint))}</td>
+                        <td style="color:var(--blue);font-weight:600;">${intHtml}</td>
+                        <td style="white-space:nowrap;font-weight:600;">${doseHtml}</td>
+                        <td style="text-align:center;white-space:nowrap;">
+                            <button type="button" class="btn btn-outline btn-icon" onclick="editPatient('${p.id}')" title="Edit">&#9998;</button>
+                            <button type="button" class="btn btn-danger-soft btn-icon" onclick="deletePatient('${p.id}')" title="Delete">&times;</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        // ---------- 14. PROFESSIONAL INVENTORY (KPI + STEPPER + SORT) ----------
+        function parseExpiryDays(expStr) {
+            const m = toEnDigits(String(expStr || '').trim()).match(/^(\d{1,2})\/(\d{4})$/);
+            if (!m) return null;
+            const month = parseInt(m[1], 10), year = parseInt(m[2], 10);
+            if (month < 1 || month > 12) return null;
+            return Math.ceil((new Date(year, month, 0) - new Date()) / (1000 * 60 * 60 * 24));
+        }
+
+        function getQtyNum(qtyStr) {
+            const s = toEnDigits(String(qtyStr || '').trim());
+            return /^\d+$/.test(s) ? parseInt(s, 10) : null;
+        }
+
+        function getItemStatus(item) {
+            const qn = getQtyNum(item.qty);
+            const expDays = parseExpiryDays(item.expired);
+            return {
+                isZero: qn === 0,
+                isLow: qn !== null && qn > 0 && qn <= 2,
+                isExpSoon: expDays !== null && expDays <= 90,
+                expDays,
+                qn
+            };
+        }
+
+        function adjustStockQty(type, id, delta) {
+            const isMed = type === 'medicine';
+            const key = isMed ? LS_MEDICINES : LS_EQUIPMENT;
+            const arr = loadStore(key, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
+            const idx = arr.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const cur = getQtyNum(arr[idx].qty);
+            if (cur === null) {
+                showToast('Edit manually (non-numeric quantity)');
+                return;
+            }
+            arr[idx].qty = String(Math.max(0, cur + delta));
+            saveStore(key, arr);
+            if (isMed) renderMedicines(); else renderEquipment();
+        }
+
+        function applyInventorySort(list, sortKey) {
+            const arr = list.slice();
+            if (sortKey === 'name') arr.sort((a, b) => a.name.localeCompare(b.name));
+            else if (sortKey === 'qtyAsc') arr.sort((a, b) => (getQtyNum(a.qty) ?? 999999) - (getQtyNum(b.qty) ?? 999999));
+            else if (sortKey === 'qtyDesc') arr.sort((a, b) => (getQtyNum(b.qty) ?? -1) - (getQtyNum(a.qty) ?? -1));
+            else if (sortKey === 'expAsc') arr.sort((a, b) => (parseExpiryDays(a.expired) ?? 999999) - (parseExpiryDays(b.expired) ?? 999999));
+            return arr;
+        }
+
+        function setInvFilter(type, filterVal) {
+            const selId = type === 'medicine' ? 'medFilter' : 'eqFilter';
+            document.getElementById(selId).value = filterVal;
+            if (type === 'medicine') renderMedicines(); else renderEquipment();
+        }
+
+        function renderInventorySection(type) {
+            const isMed = type === 'medicine';
+            const all = loadStore(isMed ? LS_MEDICINES : LS_EQUIPMENT, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
+            document.getElementById(isMed ? 'badgeMedicines' : 'badgeEquipment').textContent = toEnDigits(all.length);
+
+            let totalUnits = 0, zeroCount = 0, lowCount = 0, expCount = 0;
+            all.forEach(item => {
+                const st = getItemStatus(item);
+                if (st.qn !== null) totalUnits += st.qn;
+                if (st.isZero) zeroCount++;
+                if (st.isLow) lowCount++;
+                if (st.isExpSoon) expCount++;
+            });
+
+            document.getElementById(isMed ? 'medKpiGrid' : 'eqKpiGrid').innerHTML = `
+                <div class="kpi-card kpi-blue" onclick="setInvFilter('${type}','all')">
+                    <span class="kpi-label">Total Items</span>
+                    <span class="kpi-value num">${toEnDigits(all.length)}</span>
+                    <span class="kpi-sub">Tap to view all</span>
+                </div>
+                <div class="kpi-card kpi-ok" onclick="setInvFilter('${type}','all')">
+                    <span class="kpi-label">Total Units</span>
+                    <span class="kpi-value num">${toEnDigits(totalUnits)}</span>
+                    <span class="kpi-sub">In stock count</span>
+                </div>
+                <div class="kpi-card kpi-danger" onclick="setInvFilter('${type}','zero')">
+                    <span class="kpi-label">Out of Stock</span>
+                    <span class="kpi-value num" style="color:var(--danger);">${toEnDigits(zeroCount)}</span>
+                    <span class="kpi-sub">Qty = 0</span>
+                </div>
+                <div class="kpi-card kpi-warn" onclick="setInvFilter('${type}','low')">
+                    <span class="kpi-label">Low Stock</span>
+                    <span class="kpi-value num" style="color:var(--warn);">${toEnDigits(lowCount)}</span>
+                    <span class="kpi-sub">Qty 1-2</span>
+                </div>
+                <div class="kpi-card kpi-danger" onclick="setInvFilter('${type}','exp')">
+                    <span class="kpi-label">Expiring &le;90d</span>
+                    <span class="kpi-value num" style="color:var(--danger);">${toEnDigits(expCount)}</span>
+                    <span class="kpi-sub">Needs attention</span>
+                </div>
+            `;
+
+            const q = toEnDigits(document.getElementById(isMed ? 'medSearch' : 'eqSearch').value).trim().toLowerCase();
+            const f = document.getElementById(isMed ? 'medFilter' : 'eqFilter').value;
+            const sortKey = document.getElementById(isMed ? 'medSort' : 'eqSort').value;
+
+            let filtered = all.filter(item => {
+                const st = getItemStatus(item);
+                if (f === 'zero' && !st.isZero) return false;
+                if (f === 'low' && !st.isLow) return false;
+                if (f === 'exp' && !st.isExpSoon) return false;
+                if (q && !`${item.name} ${item.remarks} ${item.expired}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            filtered = applyInventorySort(filtered, sortKey);
+
+            const tbody = document.getElementById(isMed ? 'medicinesTbody' : 'equipmentTbody');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No items match your filter.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const st = getItemStatus(item);
+                const rowCls = st.isZero ? 'row-zero' : (st.isLow ? 'row-low' : '');
+                let badge = '<span class="pill pill-ok">OK</span>';
+                if (st.isZero) badge = '<span class="pill pill-danger">Out of Stock</span>';
+                else if (st.isLow) badge = '<span class="pill pill-warn">Low Stock</span>';
+                if (st.isExpSoon) badge += ` <span class="pill pill-danger num">${st.expDays < 0 ? 'Expired' : st.expDays + 'd'}</span>`;
+                const stepper = st.qn !== null
+                    ? `<div class="qty-stepper">
+                        <button type="button" class="qty-btn" onclick="adjustStockQty('${type}','${item.id}',-1)" title="Decrease">&minus;</button>
+                        <span class="qty-val num">${toEnDigits(item.qty)}</span>
+                        <button type="button" class="qty-btn" onclick="adjustStockQty('${type}','${item.id}',1)" title="Increase">+</button>
+                       </div>`
+                    : `<span class="num" style="font-weight:800;">${escHtml(toEnDigits(item.qty))}</span>`;
+
+                return `
+                    <tr class="${rowCls}">
+                        <td style="text-align:center;font-weight:700;" class="num">${toEnDigits(idx + 1)}</td>
+                        <td style="text-align:center;" class="num">${escHtml(toEnDigits(item.expired))}</td>
+                        <td style="font-weight:600;">${escHtml(toEnDigits(item.name))}</td>
+                        <td style="text-align:center;">${stepper}</td>
+                        <td>${escHtml(toEnDigits(item.remarks))}</td>
+                        <td>${badge}</td>
+                        <td style="text-align:center;white-space:nowrap;">
+                            <button type="button" class="btn btn-outline btn-icon" onclick="openItemModal('${type}','${item.id}')" title="Edit">&#9998;</button>
+                            <button type="button" class="btn btn-danger-soft btn-icon" onclick="deleteItem('${type}','${item.id}')" title="Delete">&times;</button>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function renderMedicines() { renderInventorySection('medicine'); }
+        function renderEquipment() { renderInventorySection('equipment'); }
+
+        function openItemModal(type, id = '') {
+            document.getElementById('itemType').value = type;
+            document.getElementById('itemId').value = id;
+            const isMed = type === 'medicine';
+            document.getElementById('itemModalTitle').textContent = id
+                ? (isMed ? 'Edit Medicine' : 'Edit Equipment / Item')
+                : (isMed ? 'Add Medicine' : 'Add Equipment / Item');
+            if (id) {
+                const found = loadStore(isMed ? LS_MEDICINES : LS_EQUIPMENT, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT).find(x => x.id === id);
+                if (found) {
+                    document.getElementById('itemName').value = toEnDigits(found.name);
+                    document.getElementById('itemQty').value = toEnDigits(found.qty);
+                    document.getElementById('itemRemarks').value = toEnDigits(found.remarks);
+                    document.getElementById('itemExpired').value = toEnDigits(found.expired);
+                }
+            } else {
+                document.getElementById('itemForm').reset();
+                document.getElementById('itemExpired').value = isMed ? '' : '--------';
+            }
+            document.getElementById('itemModal').classList.add('open');
+        }
+        function closeItemModal() { document.getElementById('itemModal').classList.remove('open'); }
+
+        function submitItemForm(e) {
+            e.preventDefault();
+            const type = document.getElementById('itemType').value;
+            const id = document.getElementById('itemId').value;
+            const isMed = type === 'medicine';
+            const key = isMed ? LS_MEDICINES : LS_EQUIPMENT;
+            const arr = loadStore(key, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
+            const entry = {
+                id: id || ((isMed ? 'm_' : 'e_') + Date.now()),
+                name: toEnDigits(document.getElementById('itemName').value.trim()),
+                qty: toEnDigits(document.getElementById('itemQty').value.trim()),
+                remarks: toEnDigits(document.getElementById('itemRemarks').value.trim()),
+                expired: toEnDigits(document.getElementById('itemExpired').value.trim()) || '--------'
+            };
+            if (id) {
+                const idx = arr.findIndex(x => x.id === id);
+                if (idx !== -1) arr[idx] = entry;
+                showToast('Item updated');
+            } else {
+                arr.push(entry);
+                showToast('Item added');
+            }
+            saveStore(key, arr);
+            closeItemModal();
+            if (isMed) renderMedicines(); else renderEquipment();
+        }
+
+        function deleteItem(type, id) {
+            const isMed = type === 'medicine';
+            const key = isMed ? LS_MEDICINES : LS_EQUIPMENT;
+            const arr = loadStore(key, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
+            const target = arr.find(x => x.id === id);
+            openConfirmModal(
+                `Delete ${isMed ? 'Medicine' : 'Item'}?`,
+                `Remove "${target ? target.name : 'this item'}" from inventory?`,
+                () => { saveStore(key, arr.filter(x => x.id !== id)); if (isMed) renderMedicines(); else renderEquipment(); showToast('Item deleted'); },
+                'Delete'
+            );
+        }
+
+        // ---------- 15. RESET MODAL ----------
+        function openResetModal() { document.getElementById('resetModal').classList.add('open'); }
+        function closeResetModal() { document.getElementById('resetModal').classList.remove('open'); }
+        function executeReset() {
+            localStorage.setItem(LS_META, JSON.stringify(DEFAULT_META));
+            localStorage.setItem(LS_PATIENTS, JSON.stringify([]));
+            localStorage.setItem(LS_MEDICINES, JSON.stringify(DEFAULT_MEDICINES));
+            localStorage.setItem(LS_EQUIPMENT, JSON.stringify(DEFAULT_EQUIPMENT));
+            localStorage.removeItem(LS_BACKUP_TS);
+            localStorage.removeItem(LS_APP_PIN);
+            backupBannerDismissed = false;
+            closeResetModal();
+            resetPatientForm();
+            renderAll();
+            showToast('Defaults restored');
+        }
+
+        // ---------- 16. 100% OFFLINE PURE-JS PDF 1.4 GENERATOR (WITH JPEG LOGO) ----------
+        function pdfSafeText(str) {
+            return toEnDigits(String(str === null || str === undefined ? '' : str))
+                .replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+                .replace(/[^\x20-\x7E]/g, '').trim();
+        }
+        function pdfEscape(str) { return String(str).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+        function approxTextWidth(text, fontSize, isBold) { return String(text).length * fontSize * (isBold ? 0.56 : 0.52); }
+
+        function wrapCellText(text, maxWidth, fontSize, isBold) {
+            const out = [];
+            String(text || '').split('\n').forEach(rawLine => {
+                const safe = pdfSafeText(rawLine);
+                if (!safe) { out.push(''); return; }
+                let line = '';
+                safe.split(/\s+/).forEach(word => {
+                    const test = line ? (line + ' ' + word) : word;
+                    if (approxTextWidth(test, fontSize, isBold) <= maxWidth) line = test;
+                    else {
+                        if (line) out.push(line);
+                        if (approxTextWidth(word, fontSize, isBold) > maxWidth) {
+                            const maxChars = Math.max(4, Math.floor(maxWidth / (fontSize * (isBold ? 0.56 : 0.52))));
+                            for (let i = 0; i < word.length; i += maxChars) out.push(word.slice(i, i + maxChars));
+                            line = '';
+                        } else line = word;
+                    }
+                });
+                if (line) out.push(line);
+            });
+            return out.length ? out : [''];
+        }
+
+        function dataUrlToBinaryBytes(dataUrl) {
+            const m = String(dataUrl || '').match(/^data:image\/jpe?g;base64,(.+)$/i);
+            if (!m) return null;
+            try {
+                const binStr = atob(m[1]);
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                return bytes;
+            } catch (e) { return null; }
+        }
+
+        function buildPdfDocument(options) {
+            const pageW = options.landscape ? 841.89 : 595.28;
+            const pageH = options.landscape ? 595.28 : 841.89;
+            const margin = 28;
+            const contentW = pageW - margin * 2;
+            const fontSize = options.fontSize || 8.5;
+            const lineH = fontSize * 1.3;
+            const padX = 5, padY = 4;
+
+            const totalRatio = options.columns.reduce((s, c) => s + c.width, 0);
+            const cols = options.columns.map(c => ({ ...c, w: (c.width / totalRatio) * contentW }));
+
+            const meta = options.meta;
+            const logoBytes = meta.logoDataUrl ? dataUrlToBinaryBytes(meta.logoDataUrl) : null;
+            const hasLogo = !!(logoBytes && meta.logoWidth > 0 && meta.logoHeight > 0);
+
+            const pages = [];
+            let cmds = [];
+            let curY = 0;
+
+            function drawText(txt, x, yFromTop, size, bold, align = 'left') {
+                const safe = pdfSafeText(txt);
+                if (!safe) return;
+                const y = pageH - yFromTop;
+                const fontKey = bold ? '/F2' : '/F1';
+                let tx = x;
+                const w = approxTextWidth(safe, size, bold);
+                if (align === 'center') tx = x - w / 2;
+                else if (align === 'right') tx = x - w;
+                cmds.push(`BT ${fontKey} ${size.toFixed(1)} Tf 0.06 0.09 0.16 rg 1 0 0 1 ${tx.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(safe)}) Tj ET`);
+            }
+
+            function drawRect(x, yTop, w, h, fillRgb = null, strokeRgb = [0.15, 0.2, 0.28], lineW = 0.6) {
+                const y = pageH - yTop - h;
+                if (fillRgb) cmds.push(`${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+                cmds.push(`${lineW} w ${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+            }
+
+            function drawLine(x1, y1Top, x2, y2Top, strokeRgb = [0.2, 0.25, 0.35], lineW = 0.8) {
+                cmds.push(`${lineW} w ${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG ${x1.toFixed(2)} ${(pageH - y1Top).toFixed(2)} m ${x2.toFixed(2)} ${(pageH - y2Top).toFixed(2)} l S`);
+            }
+
+            function drawTableHeader() {
+                const headerH = 22;
+                let x = margin;
+                cols.forEach(c => {
+                    drawRect(x, curY, c.w, headerH, [0.89, 0.91, 0.94], [0.12, 0.16, 0.23], 0.7);
+                    const tx = c.align === 'center' ? x + c.w / 2 : x + padX;
+                    drawText(c.header, tx, curY + 14, fontSize, true, c.align || 'left');
+                    x += c.w;
+                });
+                curY += headerH;
+            }
+
+            function startNewPage() {
+                if (cmds.length) pages.push(cmds.join('\n'));
+                cmds = [];
+
+                if (hasLogo) {
+                    const maxBox = 34;
+                    const ratio = Math.min(maxBox / meta.logoWidth, maxBox / meta.logoHeight);
+                    const lw = meta.logoWidth * ratio;
+                    const lh = meta.logoHeight * ratio;
+                    const lx = margin;
+                    const ly = pageH - margin - lh;
+                    cmds.push(`q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${lx.toFixed(2)} ${ly.toFixed(2)} cm /Im1 Do Q`);
+                }
+
+                drawText(options.title, pageW / 2, margin + 12, 13.5, true, 'center');
+                if (meta.companyName) drawText(meta.companyName, pageW / 2, margin + 24, 8.5, false, 'center');
+
+                const metaY = margin + (hasLogo ? 42 : 38);
+                drawText(`Rig: ${meta.rig}`, margin, metaY, 9.5, true, 'left');
+                drawText(`Well: ${meta.well}`, pageW / 2, metaY, 9.5, true, 'center');
+                drawText(`${MONTHS[meta.month]} ${toEnDigits(meta.year)}`, pageW - margin, metaY, 9.5, true, 'right');
+                drawLine(margin, metaY + 6, pageW - margin, metaY + 6, [0.06, 0.46, 0.43], 1.2);
+                curY = metaY + 15;
+                drawTableHeader();
+            }
+
+            startNewPage();
+
+            const footerReserve = 70;
+            options.rows.forEach(rowCells => {
+                const wrapped = cols.map((c, idx) => wrapCellText(rowCells[idx] || '', c.w - padX * 2, fontSize, false));
+                const maxLines = Math.max(1, ...wrapped.map(lines => lines.length));
+                const rowH = Math.max(18, maxLines * lineH + padY * 2);
+                if (curY + rowH > pageH - footerReserve) startNewPage();
+                let x = margin;
+                cols.forEach((c, idx) => {
+                    drawRect(x, curY, c.w, rowH, null, [0.28, 0.33, 0.41], 0.45);
+                    wrapped[idx].forEach((ln, li) => {
+                        const ty = curY + padY + fontSize + li * lineH;
+                        const tx = c.align === 'center' ? x + c.w / 2 : x + padX;
+                        drawText(ln, tx, ty, fontSize, c.bold || false, c.align || 'left');
+                    });
+                    x += c.w;
+                });
+                curY += rowH;
+            });
+
+            let fy = Math.max(curY + 22, pageH - 58);
+            if (fy > pageH - 36) { pages.push(cmds.join('\n')); cmds = []; fy = margin + 30; }
+            const sigCols = [
+                { label: 'Prepared By:', val: meta.preparedBy || '' },
+                { label: 'Reviewed By: HSE Officer', val: meta.hseOfficer || '' },
+                { label: 'Rig Manager:', val: meta.rigManager || '' }
+            ];
+            const sigW = contentW / 3;
+            sigCols.forEach((sc, i) => {
+                const sx = margin + i * sigW;
+                drawText(sc.label, sx, fy, 9, true, 'left');
+                if (sc.val) drawText(sc.val, sx, fy + 14, 9, false, 'left');
+                drawLine(sx, fy + 20, sx + sigW - 22, fy + 20, [0.39, 0.45, 0.55], 0.6);
+            });
+            pages.push(cmds.join('\n'));
+
+            const encoder = new TextEncoder();
+            const chunks = [];
+            let bytePos = 0;
+            const offsets = [0];
+
+            function pushStr(s) {
+                const u = encoder.encode(s);
+                chunks.push(u);
+                bytePos += u.length;
+            }
+            function pushBytes(u) {
+                chunks.push(u);
+                bytePos += u.length;
+            }
+
+            const objs = [];
+            function addStrObj(body) { objs.push({ type: 'str', body }); return objs.length; }
+            function addImgObj(headerStr, imgBytes) { objs.push({ type: 'img', headerStr, imgBytes }); return objs.length; }
+
+            const font1Id = addStrObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+            const font2Id = addStrObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+            const imgId = hasLogo ? addImgObj(
+                `<< /Type /XObject /Subtype /Image /Width ${meta.logoWidth} /Height ${meta.logoHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoBytes.length} >>\nstream\n`,
+                logoBytes
+            ) : 0;
+
+            const totalPages = pages.length;
+            const pageIds = [];
+            pages.forEach((rawStream, i) => {
+                const label = `Page ${i + 1} of ${totalPages}`;
+                const tx = pageW - margin - approxTextWidth(label, 7.5, false);
+                const stream = rawStream + `\nBT /F1 7.5 Tf 0.4 0.45 0.55 rg 1 0 0 1 ${tx.toFixed(2)} 14.00 Tm (${pdfEscape(label)}) Tj ET`;
+                const contentId = addStrObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+                const xobjPart = hasLogo ? ` /XObject << /Im1 ${imgId} 0 R >>` : '';
+                const pageId = addStrObj(
+                    `<< /Type /Page /Parent PAGES_REF /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] ` +
+                    `/Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >>${xobjPart} >> ` +
+                    `/Contents ${contentId} 0 R >>`
+                );
+                pageIds.push(pageId);
+            });
+
+            const pagesId = addStrObj(`<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
+            pageIds.forEach(pid => { objs[pid - 1].body = objs[pid - 1].body.replace('PAGES_REF', `${pagesId} 0 R`); });
+            const catalogId = addStrObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+            pushStr('%PDF-1.4\n');
+            objs.forEach((o, i) => {
+                offsets.push(bytePos);
+                pushStr(`${i + 1} 0 obj\n`);
+                if (o.type === 'str') {
+                    pushStr(o.body);
+                } else {
+                    pushStr(o.headerStr);
+                    pushBytes(o.imgBytes);
+                    pushStr('\nendstream');
+                }
+                pushStr('\nendobj\n');
+            });
+
+            const xrefOffset = bytePos;
+            pushStr(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`);
+            for (let i = 1; i <= objs.length; i++) {
+                pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+            }
+            pushStr(`trailer\n<< /Size ${objs.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+            return new Blob(chunks, { type: 'application/pdf' });
+        }
+
+        // ---------- 17. PDF MODAL ----------
+        let activePdfBlob = null, activePdfUrl = null, activePdfName = 'report.pdf';
+
+        function presentPdf(blob, filename) {
+            if (activePdfUrl) { try { URL.revokeObjectURL(activePdfUrl); } catch (e) {} }
+            activePdfBlob = blob;
+            activePdfName = toEnDigits(filename);
+            activePdfUrl = URL.createObjectURL(blob);
+            document.getElementById('pdfFilenameBox').textContent = activePdfName;
+            const dl = document.getElementById('pdfDownloadLink');
+            dl.href = activePdfUrl;
+            dl.download = activePdfName;
+            let canShareFiles = false;
+            try {
+                const fileObj = new File([blob], activePdfName, { type: 'application/pdf' });
+                canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [fileObj] }));
+            } catch (e) {}
+            document.getElementById('pdfShareBtn').classList.toggle('hidden', !canShareFiles);
+            document.getElementById('pdfModal').classList.add('open');
+            showToast('PDF ready: ' + activePdfName);
+        }
+
+        function openPdfInViewer() {
+            if (!activePdfUrl) return;
+            const w = window.open(activePdfUrl, '_blank');
+            if (!w) window.location.href = activePdfUrl;
+        }
+        async function sharePdfFile() {
+            if (!activePdfBlob) return;
+            try {
+                await navigator.share({ title: activePdfName, files: [new File([activePdfBlob], activePdfName, { type: 'application/pdf' })] });
+            } catch (e) { showToast('Share cancelled or unavailable'); }
+        }
+        function printFromPdfModal() { closePdfModal(); setTimeout(() => printCurrentTab(), 150); }
+        function closePdfModal() { document.getElementById('pdfModal').classList.remove('open'); }
+
+        function generatePatientsPDF() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const list = getFilteredPatients();
+            const rows = list.length
+                ? list.map((p, idx) => {
+                    const ints = Array.isArray(p.interventions) ? p.interventions : [];
+                    const intCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${it.name || '-'}`).join('\n');
+                    const doseCol = ints.map((it, n) => `${ints.length > 1 ? (n + 1) + '. ' : ''}${formatDosage(it)}`).join('\n');
+                    return [String(idx + 1), p.name || '', p.position || '', p.timeDay || '', p.complaint || '', intCol || '', doseCol || ''];
+                })
+                : Array.from({ length: 12 }, (_, i) => [String(i + 1), '', '', '', '', '', '']);
+
+            const blob = buildPdfDocument({
+                landscape: true,
+                title: 'Daily Patients Record',
+                meta,
+                fontSize: 8.5,
+                columns: [
+                    { header: 'Sr', width: 5, align: 'center' },
+                    { header: 'Patient name', width: 17 },
+                    { header: 'Position (company)', width: 15 },
+                    { header: 'Date & Time', width: 15, align: 'center' },
+                    { header: 'Chief complaint (diagnosis)', width: 18 },
+                    { header: 'Intervention (medicine)', width: 18 },
+                    { header: 'Dosage', width: 12 }
+                ],
+                rows
+            });
+            presentPdf(blob, `${safeFilenamePart(meta.rig)}_Daily_Patients_${MONTHS[meta.month]}_${meta.year}.pdf`);
+        }
+
+        function generateInventoryPDF(type) {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const isMed = type === 'medicine';
+            const items = loadStore(isMed ? LS_MEDICINES : LS_EQUIPMENT, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
+            const rows = items.map((it, idx) => [String(idx + 1), it.expired || '--------', it.name || '', String(it.qty || '0'), it.remarks || '']);
+            const blob = buildPdfDocument({
+                landscape: false,
+                title: isMed ? 'Monthly Medicine Inventory Record' : 'Monthly Medical Equipment & Item Inventory Record',
+                meta,
+                fontSize: 8,
+                columns: [
+                    { header: 'Sr', width: 8, align: 'center' },
+                    { header: 'Expired', width: 16, align: 'center' },
+                    { header: isMed ? 'Medicine name' : 'Medicine equipment or item name', width: 44 },
+                    { header: 'Quantity in stock', width: 16, align: 'center', bold: true },
+                    { header: 'Remarks', width: 16, align: 'center' }
+                ],
+                rows
+            });
+            presentPdf(blob, `${safeFilenamePart(meta.rig)}_${isMed ? 'Medicine' : 'Equipment'}_Inventory_${MONTHS[meta.month]}_${meta.year}.pdf`);
+        }
+
+        // ---------- 18. INIT ----------
+        function renderAll() {
+            renderMeta();
+            renderPatients();
+            renderMedicines();
+            renderEquipment();
+            updatePinUiState();
+            checkBackupReminder();
+        }
+
+        window.onload = function () {
+            document.addEventListener('input', function (ev) {
+                const el = ev.target;
+                if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+                if (el.type === 'checkbox' || el.type === 'file' || el.type === 'password') return;
+                const converted = toEnDigits(el.value);
+                if (converted !== el.value) {
+                    const start = el.selectionStart, end = el.selectionEnd;
+                    el.value = converted;
+                    try { el.setSelectionRange(start, end); } catch (e) {}
+                }
+            }, true);
+
+            document.querySelectorAll('.modal-backdrop').forEach(bd => {
+                bd.addEventListener('click', ev => { if (ev.target === bd) bd.classList.remove('open'); });
+            });
+
+            document.addEventListener('keydown', ev => {
+                const lockOpen = document.getElementById('lockOverlay').classList.contains('open');
+                if (lockOpen) {
+                    const d = toEnDigits(ev.key);
+                    if (/^[0-9]$/.test(d)) { pressPinKey(d); return; }
+                    if (ev.key === 'Backspace') { backspacePinEntry(); return; }
+                    if (ev.key === 'Delete' || ev.key === 'Escape') { clearPinEntry(); return; }
+                    return;
+                }
+                if (ev.key === 'Escape') {
+                    document.querySelectorAll('.modal-backdrop.open').forEach(bd => bd.classList.remove('open'));
+                }
+            });
+
+            setNowDateTime();
+            addInterventionRow();
+            renderAll();
+
+            if (getPinConfig().enabled) {
+                lockAppNow();
+            }
+        };
+    </script>
+</body>
+</html>
