@@ -4217,16 +4217,85 @@
   #fbTopBar .fb-pill {
     background: #0f766e; color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px;
   }
+  #fbTopBar .fb-pill.viewer-pill {
+    background: #1d4ed8;
+  }
   #fbTopBar button, #fbTopBar select {
     border: 1px solid #475569; background: #1e293b; color: #fff; border-radius: 6px;
     padding: 3px 8px; font-size: 11.5px; cursor: pointer;
   }
-  #fbAdminModal .modal-box { max-width: 520px; }
+  #fbAdminModal .modal-box { max-width: 600px; }
   .fb-admin-row {
-    display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center;
+    display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 6px; align-items: center;
     padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;
   }
-  @media print { #fbTopBar, #fbAuthOverlay, #fbAdminModal { display: none !important; } }
+  .fb-role-tag {
+    display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; margin-left: 4px;
+  }
+  .fb-role-tag.viewer {
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  }
+
+  /* Audit Log styles */
+  .fb-audit-item {
+    padding: 7px 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .fb-audit-item:last-child { border-bottom: none; }
+  .fb-audit-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .fb-audit-action {
+    font-weight: 700; color: #0f172a;
+  }
+  .fb-audit-time {
+    font-size: 11px; color: #64748b; direction: ltr;
+  }
+  .fb-audit-meta {
+    font-size: 11.5px; color: #475569;
+  }
+
+  /* ===== READ-ONLY (VIEWER / MANAGEMENT) MODE ===== */
+  body.viewer-mode #patientFormCard,
+  body.viewer-mode .btn-danger-soft[onclick*="askClearMonthPatients"],
+  body.viewer-mode .btn-danger-soft[onclick*="openResetModal"],
+  body.viewer-mode button[onclick*="openItemModal('medicine')"],
+  body.viewer-mode button[onclick*="openItemModal('equipment')"],
+  body.viewer-mode .qty-btn,
+  body.viewer-mode .approval-sig-head button,
+  body.viewer-mode #tab-patients table.data-table th:last-child,
+  body.viewer-mode #tab-patients table.data-table td:last-child,
+  body.viewer-mode #tab-medicines table.data-table th:last-child,
+  body.viewer-mode #tab-medicines table.data-table td:last-child,
+  body.viewer-mode #tab-equipment table.data-table th:last-child,
+  body.viewer-mode #tab-equipment table.data-table td:last-child {
+    display: none !important;
+  }
+  body.viewer-mode #metaRig,
+  body.viewer-mode #metaWell,
+  body.viewer-mode #metaDate,
+  body.viewer-mode #metaPreparedBy,
+  body.viewer-mode #metaHse,
+  body.viewer-mode #metaRigManager,
+  body.viewer-mode .date-pick-btn,
+  body.viewer-mode .approval-sig-canvas {
+    pointer-events: none !important;
+    opacity: 0.85;
+  }
+  body.viewer-mode .qty-stepper {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  #fbViewerBanner {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #1d4ed8;
+    color: #1e3a8a; font-size: 12.5px; font-weight: 700; padding: 8px 14px;
+    text-align: center; display: none;
+  }
+  body.viewer-mode #fbViewerBanner { display: block; }
+
+  @media print { #fbTopBar, #fbAuthOverlay, #fbAdminModal, #fbViewerBanner { display: none !important; } }
 </style>
 
 <!-- Cloud status top bar -->
@@ -4241,6 +4310,11 @@
     <button type="button" id="fbAdminBtn" class="hidden">Admin Panel</button>
     <button type="button" id="fbLogoutBtn">Sign Out</button>
   </div>
+</div>
+
+<!-- Read-only banner for Management / Viewer -->
+<div id="fbViewerBanner">
+  View-Only Mode (Management) &mdash; You can browse, filter, print, and export PDF reports. Adding, editing, or deleting records is disabled.
 </div>
 
 <!-- Cloud login screen -->
@@ -4266,7 +4340,7 @@
 <div id="fbAdminModal" class="modal-backdrop" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="modal-head">
-      <h3>Admin Panel &mdash; Rigs &amp; Nurses</h3>
+      <h3>Admin Panel &mdash; Rigs, Users &amp; Audit Log</h3>
       <button type="button" class="modal-close" id="fbAdminClose">&times;</button>
     </div>
     <div class="modal-body">
@@ -4278,19 +4352,35 @@
           <button type="button" id="fbSaveRigBtn" class="btn btn-primary btn-sm">Save Rig</button>
         </div>
       </div>
-      <div id="fbRigsList" style="max-height:140px;overflow-y:auto;"></div>
+      <div id="fbRigsList" style="max-height:110px;overflow-y:auto;"></div>
       <div class="divider"></div>
       <div class="field">
-        <label>2. Assign Nurse UID to Rig</label>
-        <div class="helper-note" style="margin-bottom:4px;">Create nurse email/password in Firebase Authentication &rarr; copy their UID here:</div>
-        <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:6px;">
+        <label>2. Assign User (Nurse or Management Viewer) to Rig</label>
+        <div class="helper-note" style="margin-bottom:4px;">Create account in Firebase Authentication &rarr; copy UID here &amp; choose role:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
           <input id="fbNurseUid" class="input num" placeholder="User UID">
-          <input id="fbNurseEmail" class="input" placeholder="Nurse Email">
-          <input id="fbNurseRigId" class="input num" placeholder="Rig ID">
+          <input id="fbNurseEmail" class="input" placeholder="User Email">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;">
+          <input id="fbNurseRigId" class="input num" placeholder="Rig ID (e.g. CCDC-40113)">
+          <select id="fbNurseRole" class="select">
+            <option value="nurse">Nurse (Edit &amp; Add)</option>
+            <option value="viewer">Viewer / Management (Read-Only)</option>
+          </select>
           <button type="button" id="fbSaveNurseBtn" class="btn btn-blue btn-sm">Assign</button>
         </div>
       </div>
-      <div id="fbNursesList" style="max-height:160px;overflow-y:auto;"></div>
+      <div id="fbNursesList" style="max-height:120px;overflow-y:auto;"></div>
+      <div class="divider"></div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="margin:0;">3. Activity / Audit Log (Latest 50)</label>
+          <button type="button" id="fbRefreshAuditBtn" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;">Refresh Log</button>
+        </div>
+        <div id="fbAuditList" style="max-height:200px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 6px;">
+          <div class="helper-note" style="padding:6px;">Loading activity log...</div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -4298,7 +4388,10 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, getDocs, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, getDocs, addDoc,
+    collection, deleteDoc, query, orderBy, limit
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const ADMIN_EMAIL = 'wdalshybany27@gmail.com';
   const firebaseConfig = {
@@ -4314,17 +4407,141 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // Place cloud top bar above header
+  // Place cloud top bar and viewer banner above header
+  document.body.prepend(document.getElementById('fbViewerBanner'));
   document.body.prepend(document.getElementById('fbTopBar'));
 
   let activeUser = null;
   let isAdminUser = false;
+  let isViewerUser = false;
   let activeRigId = '';
   let syncTimer = null;
 
   const $ = id => document.getElementById(id);
 
   function showCloudError(msg) { $('fbAuthError').textContent = msg || ''; }
+
+  function applyRoleUI(role) {
+    isViewerUser = (role === 'viewer');
+    document.body.classList.toggle('viewer-mode', isViewerUser);
+    const badge = $('fbRoleBadge');
+    if (role === 'admin') {
+      badge.textContent = 'Admin';
+      badge.classList.remove('viewer-pill');
+    } else if (role === 'viewer') {
+      badge.textContent = 'Viewer (Read-Only)';
+      badge.classList.add('viewer-pill');
+    } else {
+      badge.textContent = 'Nurse';
+      badge.classList.remove('viewer-pill');
+    }
+  }
+
+  // ===== AUDIT LOG HELPER =====
+  async function logAuditEvent(action, detail) {
+    if (!activeUser || !activeRigId || isViewerUser) return;
+    try {
+      await addDoc(collection(db, 'rigs', activeRigId, 'auditLogs'), {
+        userEmail: activeUser.email || activeUser.uid || 'unknown',
+        role: isAdminUser ? 'admin' : 'nurse',
+        action: String(action || 'Update'),
+        detail: String(detail || ''),
+        rigId: activeRigId,
+        ts: Date.now(),
+        timestamp: new Date().toISOString()
+      });
+    } catch (e) {
+      // Fail silently if offline
+    }
+  }
+
+  function detectAuditChange(key, oldVal, newVal) {
+    try {
+      if (key === 'ccdc40113_clinic_patients_v3' && Array.isArray(oldVal) && Array.isArray(newVal)) {
+        if (newVal.length > oldVal.length) {
+          const added = newVal[newVal.length - 1];
+          return { action: 'Add Patient', detail: `${added.name || 'Patient'} — ${added.complaint || ''}` };
+        }
+        if (newVal.length < oldVal.length) {
+          const diff = oldVal.length - newVal.length;
+          if (diff > 1) return { action: 'Clear Patients', detail: `Deleted ${diff} patient records` };
+          const removed = oldVal.find(o => !newVal.some(n => n.id === o.id));
+          return { action: 'Delete Patient', detail: removed ? `${removed.name || 'Patient'}` : '1 record removed' };
+        }
+        // Same length => edit
+        const edited = newVal.find((n, i) => JSON.stringify(n) !== JSON.stringify(oldVal[i]));
+        if (edited) return { action: 'Edit Patient', detail: `${edited.name || 'Patient'} — ${edited.complaint || ''}` };
+      }
+
+      if ((key === 'ccdc40113_clinic_medicines_v3' || key === 'ccdc40113_clinic_equipment_v3') && Array.isArray(oldVal) && Array.isArray(newVal)) {
+        const label = key === 'ccdc40113_clinic_medicines_v3' ? 'Medicine' : 'Equipment';
+        if (newVal.length > oldVal.length) {
+          const added = newVal[newVal.length - 1];
+          return { action: `Add ${label}`, detail: `${added.name || ''} (Qty: ${added.qty || '0'})` };
+        }
+        if (newVal.length < oldVal.length) {
+          const removed = oldVal.find(o => !newVal.some(n => n.id === o.id));
+          return { action: `Delete ${label}`, detail: removed ? `${removed.name || ''}` : `1 ${label} removed` };
+        }
+        const editedIdx = newVal.findIndex((n, i) => JSON.stringify(n) !== JSON.stringify(oldVal[i]));
+        if (editedIdx !== -1) {
+          const o = oldVal[editedIdx];
+          const n = newVal[editedIdx];
+          if (o && n && o.qty !== n.qty) {
+            return { action: `Update ${label} Qty`, detail: `${n.name || ''}: ${o.qty} → ${n.qty}` };
+          }
+          return { action: `Edit ${label}`, detail: `${n.name || ''}` };
+        }
+      }
+
+      if (key === 'ccdc40113_clinic_meta_v3') {
+        return { action: 'Update Site/Settings', detail: 'Modified rig details, approvals, or settings' };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function formatAuditTime(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return isoStr;
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  async function refreshAuditLogs() {
+    const listEl = $('fbAuditList');
+    if (!isAdminUser || !activeRigId) {
+      listEl.innerHTML = '<div class="helper-note" style="padding:6px;">Select a rig to view its activity log.</div>';
+      return;
+    }
+    listEl.innerHTML = '<div class="helper-note" style="padding:6px;">Loading activity log...</div>';
+    try {
+      const q = query(
+        collection(db, 'rigs', activeRigId, 'auditLogs'),
+        orderBy('ts', 'desc'),
+        limit(50)
+      );
+      const snap = await getDocs(q);
+      const rows = [];
+      snap.forEach(s => rows.push(s.data()));
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="helper-note" style="padding:6px;">No activity recorded yet for ${activeRigId}.</div>`;
+        return;
+      }
+      listEl.innerHTML = rows.map(r => `
+        <div class="fb-audit-item">
+          <div class="fb-audit-top">
+            <span class="fb-audit-action">${r.action || 'Action'}</span>
+            <span class="fb-audit-time">${formatAuditTime(r.timestamp)}</span>
+          </div>
+          <div class="fb-audit-meta"><b>${r.userEmail || ''}</b> &bull; ${r.detail || ''}</div>
+        </div>
+      `).join('');
+    } catch (e) {
+      listEl.innerHTML = '<div class="helper-note" style="padding:6px;color:#be123c;">Could not load log (check Firestore rules or internet).</div>';
+    }
+  }
 
   // Pull rig data from Firestore into LocalStorage and re-render
   async function pullRigData(rigId) {
@@ -4340,7 +4557,7 @@
         if (typeof window.renderAll === 'function') window.renderAll();
         if (typeof window.loadApprovalSignaturesFromMeta === 'function') window.loadApprovalSignaturesFromMeta();
         if (typeof window.showToast === 'function') window.showToast(`Cloud synced: ${rigId}`);
-      } else {
+      } else if (!isViewerUser) {
         await pushRigData(rigId, true);
       }
     } catch (e) {
@@ -4348,9 +4565,9 @@
     }
   }
 
-  // Push local data to Firestore
+  // Push local data to Firestore (blocked for viewer)
   async function pushRigData(rigId, silent = false) {
-    if (!rigId || !activeUser) return;
+    if (!rigId || !activeUser || isViewerUser) return;
     try {
       const payload = {
         meta: JSON.parse(localStorage.getItem('ccdc40113_clinic_meta_v3') || '{}'),
@@ -4367,12 +4584,22 @@
     }
   }
 
-  // Intercept saveStore to auto-sync changes to Firestore
+  // Intercept saveStore to auto-sync changes to Firestore + log audit event
   const origSaveStore = window.saveStore;
   if (typeof origSaveStore === 'function') {
     window.saveStore = function(key, val) {
+      if (isViewerUser) {
+        if (typeof window.showToast === 'function') window.showToast('Read-only account: changes are disabled.');
+        return;
+      }
+      let oldVal = null;
+      try { oldVal = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+
       origSaveStore(key, val);
+
       if (activeUser && activeRigId) {
+        const change = detectAuditChange(key, oldVal, val);
+        if (change) logAuditEvent(change.action, change.detail);
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => pushRigData(activeRigId, true), 1200);
       }
@@ -4399,14 +4626,18 @@
       </div>`).join('') || '<div class="helper-note">No rigs added yet.</div>';
 
     const usersSnap = await getDocs(collection(db, 'users'));
-    const nurses = [];
-    usersSnap.forEach(s => nurses.push({ uid: s.id, ...s.data() }));
-    $('fbNursesList').innerHTML = nurses.map(n => `
+    const users = [];
+    usersSnap.forEach(s => users.push({ uid: s.id, ...s.data() }));
+    $('fbNursesList').innerHTML = users.map(n => {
+      const rLabel = n.role === 'viewer' ? 'Viewer' : 'Nurse';
+      const rCls = n.role === 'viewer' ? 'fb-role-tag viewer' : 'fb-role-tag';
+      return `
       <div class="fb-admin-row">
-        <span><b>${n.email || n.uid}</b><br><small style="color:#64748b">${n.uid}</small></span>
+        <span><b>${n.email || n.uid}</b><span class="${rCls}">${rLabel}</span><br><small style="color:#64748b">${n.uid}</small></span>
         <span>${n.rigId || '-'}</span>
         <button type="button" class="btn btn-danger-soft btn-sm" data-del-nurse="${n.uid}">&times;</button>
-      </div>`).join('') || '<div class="helper-note">No nurses assigned yet.</div>';
+      </div>`;
+    }).join('') || '<div class="helper-note">No users assigned yet.</div>';
 
     document.querySelectorAll('[data-del-rig]').forEach(btn => {
       btn.onclick = async () => { await deleteDoc(doc(db, 'rigs', btn.dataset.delRig)); refreshAdminLists(); };
@@ -4414,15 +4645,19 @@
     document.querySelectorAll('[data-del-nurse]').forEach(btn => {
       btn.onclick = async () => { await deleteDoc(doc(db, 'users', btn.dataset.delNurse)); refreshAdminLists(); };
     });
+
+    await refreshAuditLogs();
   }
 
   $('fbRigSwitcher').onchange = async () => {
     activeRigId = $('fbRigSwitcher').value;
     await pullRigData(activeRigId);
+    if (isAdminUser) await refreshAuditLogs();
   };
   $('fbSyncNowBtn').onclick = () => pullRigData(activeRigId);
   $('fbAdminBtn').onclick = async () => { await refreshAdminLists(); $('fbAdminModal').classList.add('open'); };
   $('fbAdminClose').onclick = () => $('fbAdminModal').classList.remove('open');
+  $('fbRefreshAuditBtn').onclick = () => refreshAuditLogs();
 
   $('fbSaveRigBtn').onclick = async () => {
     const id = $('fbNewRigId').value.trim();
@@ -4437,8 +4672,9 @@
     const uid = $('fbNurseUid').value.trim();
     const email = $('fbNurseEmail').value.trim();
     const rigId = $('fbNurseRigId').value.trim();
+    const role = $('fbNurseRole').value || 'nurse';
     if (!uid || !rigId) return;
-    await setDoc(doc(db, 'users', uid), { email, rigId, role: 'nurse' }, { merge: true });
+    await setDoc(doc(db, 'users', uid), { email, rigId, role }, { merge: true });
     $('fbNurseUid').value = ''; $('fbNurseEmail').value = ''; $('fbNurseRigId').value = '';
     await refreshAdminLists();
   };
@@ -4461,6 +4697,7 @@
   });
 
   $('fbOfflineBtn').onclick = () => {
+    applyRoleUI('nurse');
     $('fbAuthOverlay').classList.add('hidden');
   };
 
@@ -4471,6 +4708,7 @@
   onAuthStateChanged(auth, async (user) => {
     activeUser = user;
     if (!user) {
+      applyRoleUI('nurse');
       $('fbTopBar').classList.add('hidden');
       $('fbAuthOverlay').classList.remove('hidden');
       return;
@@ -4478,27 +4716,30 @@
     $('fbAuthOverlay').classList.add('hidden');
     $('fbTopBar').classList.remove('hidden');
     isAdminUser = (user.email || '').toLowerCase() === ADMIN_EMAIL;
-    $('fbRoleBadge').textContent = isAdminUser ? 'Admin' : 'Nurse';
     $('fbUserLabel').textContent = user.email;
     $('fbAdminBtn').classList.toggle('hidden', !isAdminUser);
     $('fbRigSwitcher').classList.toggle('hidden', !isAdminUser);
 
     if (isAdminUser) {
+      applyRoleUI('admin');
       await refreshAdminLists();
       await pullRigData(activeRigId);
     } else {
       const uSnap = await getDoc(doc(db, 'users', user.uid));
       if (uSnap.exists() && uSnap.data().rigId) {
-        activeRigId = uSnap.data().rigId;
+        const uData = uSnap.data();
+        const role = (uData.role === 'viewer') ? 'viewer' : 'nurse';
+        applyRoleUI(role);
+        activeRigId = uData.rigId;
         $('fbUserLabel').textContent = `${user.email} • ${activeRigId}`;
         await pullRigData(activeRigId);
       } else {
+        applyRoleUI('viewer');
         if (typeof window.showToast === 'function') window.showToast('Account not assigned to a rig yet.');
       }
     }
   });
 </script>
 <!-- ==================== END FIREBASE LAYER ==================== -->
-
 </body>
 </html>
