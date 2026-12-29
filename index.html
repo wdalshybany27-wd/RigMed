@@ -1458,7 +1458,6 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-danger-soft btn-sm" onclick="askClearMonthPatients()">Clear Month</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
-                    <button type="button" class="btn btn-csv btn-sm" onclick="exportPatientsCSV()">Export CSV</button>
                     <button type="button" class="btn btn-pdf" onclick="generatePatientsPDF()">PDF</button>
                 </div>
             </div>
@@ -1511,7 +1510,6 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('medicine')">+ Add Medicine</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
-                    <button type="button" class="btn btn-csv btn-sm" onclick="exportInventoryCSV('medicine')">Export CSV</button>
                     <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('medicine')">PDF</button>
                 </div>
             </div>
@@ -1561,7 +1559,6 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('equipment')">+ Add Item</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
-                    <button type="button" class="btn btn-csv btn-sm" onclick="exportInventoryCSV('equipment')">Export CSV</button>
                     <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('equipment')">PDF</button>
                 </div>
             </div>
@@ -1859,7 +1856,7 @@
     </div>
 
     <!-- ==================== MODAL: CONFIRM DELETE / ACTION ==================== -->
-    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="confirmModal" class="modal-backdrop" style="z-index:150;" role="dialog" aria-modal="true">
         <div class="modal-box" style="max-width:400px;">
             <div class="modal-head">
                 <h3 id="confirmTitle">Confirm Action</h3>
@@ -1959,7 +1956,7 @@
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
         const DOSAGE_UNITS = [
-            'Tab', 'Cap', 'ml Syrup', 'Amp', 'Vial', 'Sachet/Powder',
+            'Tab', 'Cap', 'Lozenges', 'ml Syrup', 'Amp', 'Vial', 'Sachet/Powder',
             'Cream/Ointment', 'Drops', 'Spray', 'Patch', 'Piece',
             'Bottle', 'Procedure', 'Other'
         ];
@@ -2961,11 +2958,18 @@
         // ---------- 9. CONFIRMATION MODAL ----------
         let pendingConfirmAction = null;
         function openConfirmModal(title, message, onConfirm, okLabel = 'Delete') {
-            document.getElementById('confirmTitle').textContent = title;
+            const modal = document.getElementById('confirmModal');
+            if (!modal) {
+                if (window.confirm(title + '\n\n' + message)) {
+                    if (typeof onConfirm === 'function') onConfirm();
+                }
+                return;
+            }
+            document.getElementById('confirmTitle').textContent = '⚠ ' + title;
             document.getElementById('confirmMessage').textContent = message;
             document.getElementById('confirmOkBtn').textContent = okLabel;
             pendingConfirmAction = onConfirm;
-            document.getElementById('confirmModal').classList.add('open');
+            modal.classList.add('open');
         }
         function closeConfirmModal() {
             document.getElementById('confirmModal').classList.remove('open');
