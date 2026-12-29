@@ -1636,7 +1636,7 @@
     </main>
 
     <footer id="appFooter" class="app-footer">
-        RigMed &mdash; Offline-First (Local Storage + Pure-JS PDF 1.4 Generator)
+        &copy; 2027 RigMed &bull; Designed &amp; Developed by <a href="https://www.instagram.com/waa_d1995" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;text-decoration:none;">Waad Al-Shaibani</a>
     </footer>
 
     <!-- ==================== MODAL: CUSTOM ENGLISH DATE PICKER ==================== -->
@@ -2785,7 +2785,7 @@
             document.getElementById('brandTitle').textContent = company;
             renderLogoBox(document.getElementById('brandIcon'), meta, iconTxt);
             document.getElementById('brandSubText').textContent = `${toEnDigits(meta.rig)} \u2022 ${toEnDigits(meta.well)} \u2022 Offline-First`;
-            document.getElementById('appFooter').textContent = `${company} — Offline-First (Local Storage + Pure-JS PDF 1.4 Generator)`;
+            document.getElementById('appFooter').innerHTML = `&copy; 2027 ${escHtml(company)} &bull; Designed &amp; Developed by <a href="https://www.instagram.com/waa_d1995" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;text-decoration:none;">Waad Al-Shaibani</a>`;
         }
 
         function renderMeta() {
@@ -4332,7 +4332,10 @@
     </div>
     <div id="fbAuthError" class="fb-err"></div>
     <button type="button" id="fbLoginBtn" class="btn btn-primary" style="width:100%;">Sign In</button>
-    <button type="button" id="fbOfflineBtn" class="btn btn-outline btn-sm" style="width:100%;">Continue Offline (Local Only)</button>
+    <div style="text-align:center;font-size:11px;color:#64748b;margin-top:4px;border-top:1px solid #e2e8f0;padding-top:10px;">
+      &copy; 2027 RigMed &bull; Designed &amp; Developed by<br>
+      <a href="https://www.instagram.com/waa_d1995" target="_blank" rel="noopener noreferrer" style="color:#0f766e;font-weight:700;text-decoration:none;">Waad Al-Shaibani</a>
+    </div>
   </div>
 </div>
 
@@ -4725,11 +4728,6 @@
   $('fbPassword').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') doLogin();
   });
-
-  $('fbOfflineBtn').onclick = () => {
-    applyRoleUI('nurse');
-    $('fbAuthOverlay').classList.add('hidden');
-  };
 
   $('fbLogoutBtn').onclick = async () => {
     stopUserWatcher();
