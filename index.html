@@ -4192,5 +4192,313 @@
             }
         };
     </script>
+
+<!-- ==================== FIREBASE CLOUD SYNC & AUTH LAYER (RigMed) ==================== -->
+<style>
+  #fbAuthOverlay {
+    position: fixed; inset: 0; z-index: 1200;
+    background: linear-gradient(160deg, #0f172a 0%, #0f766e 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  #fbAuthOverlay.hidden { display: none !important; }
+  .fb-card {
+    background: #fff; border-radius: 16px; width: 100%; max-width: 380px;
+    padding: 24px 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .fb-card h2 { font-size: 18px; font-weight: 800; color: #0f172a; text-align: center; }
+  .fb-sub { font-size: 12.5px; color: #64748b; text-align: center; margin-top: -6px; }
+  .fb-err { font-size: 12px; font-weight: 700; color: #be123c; text-align: center; min-height: 16px; }
+  #fbTopBar {
+    background: #0f172a; color: #f8fafc; font-size: 12px; padding: 6px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  #fbTopBar.hidden { display: none !important; }
+  #fbTopBar .fb-pill {
+    background: #0f766e; color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px;
+  }
+  #fbTopBar button, #fbTopBar select {
+    border: 1px solid #475569; background: #1e293b; color: #fff; border-radius: 6px;
+    padding: 3px 8px; font-size: 11.5px; cursor: pointer;
+  }
+  #fbAdminModal .modal-box { max-width: 520px; }
+  .fb-admin-row {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px;
+  }
+  @media print { #fbTopBar, #fbAuthOverlay, #fbAdminModal { display: none !important; } }
+</style>
+
+<!-- Cloud status top bar -->
+<div id="fbTopBar" class="hidden">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="fb-pill" id="fbRoleBadge">Cloud</span>
+    <span id="fbUserLabel"></span>
+    <select id="fbRigSwitcher" class="hidden" title="Switch active rig"></select>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;">
+    <button type="button" id="fbSyncNowBtn">Sync Now</button>
+    <button type="button" id="fbAdminBtn" class="hidden">Admin Panel</button>
+    <button type="button" id="fbLogoutBtn">Sign Out</button>
+  </div>
+</div>
+
+<!-- Cloud login screen -->
+<div id="fbAuthOverlay">
+  <div class="fb-card">
+    <h2>RigMed Cloud Login</h2>
+    <div class="fb-sub">Sign in with your clinic account to sync data</div>
+    <div class="field">
+      <label for="fbEmail">Email</label>
+      <input id="fbEmail" type="email" class="input" placeholder="name@example.com" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="fbPassword">Password</label>
+      <input id="fbPassword" type="password" class="input" placeholder="Password" autocomplete="current-password">
+    </div>
+    <div id="fbAuthError" class="fb-err"></div>
+    <button type="button" id="fbLoginBtn" class="btn btn-primary" style="width:100%;">Sign In</button>
+    <button type="button" id="fbOfflineBtn" class="btn btn-outline btn-sm" style="width:100%;">Continue Offline (Local Only)</button>
+  </div>
+</div>
+
+<!-- Admin modal (Admin only) -->
+<div id="fbAdminModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Admin Panel &mdash; Rigs &amp; Nurses</h3>
+      <button type="button" class="modal-close" id="fbAdminClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>1. Add / Update Rig</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;">
+          <input id="fbNewRigId" class="input num" placeholder="Rig ID (e.g. CCDC-40113)">
+          <input id="fbNewRigName" class="input" placeholder="Display Name">
+          <button type="button" id="fbSaveRigBtn" class="btn btn-primary btn-sm">Save Rig</button>
+        </div>
+      </div>
+      <div id="fbRigsList" style="max-height:140px;overflow-y:auto;"></div>
+      <div class="divider"></div>
+      <div class="field">
+        <label>2. Assign Nurse UID to Rig</label>
+        <div class="helper-note" style="margin-bottom:4px;">Create nurse email/password in Firebase Authentication &rarr; copy their UID here:</div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:6px;">
+          <input id="fbNurseUid" class="input num" placeholder="User UID">
+          <input id="fbNurseEmail" class="input" placeholder="Nurse Email">
+          <input id="fbNurseRigId" class="input num" placeholder="Rig ID">
+          <button type="button" id="fbSaveNurseBtn" class="btn btn-blue btn-sm">Assign</button>
+        </div>
+      </div>
+      <div id="fbNursesList" style="max-height:160px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, getDocs, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const ADMIN_EMAIL = 'wdalshybany27@gmail.com';
+  const firebaseConfig = {
+    apiKey: "AIzaSyC0nU7Y6S4s8CGC1nVCB6eiiuBCSgUHUBg",
+    authDomain: "rigmed-61393.firebaseapp.com",
+    projectId: "rigmed-61393",
+    storageBucket: "rigmed-61393.firebasestorage.app",
+    messagingSenderId: "579819389695",
+    appId: "1:579819389695:web:85104b2ea8bc07ea0f42ca"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Place cloud top bar above header
+  document.body.prepend(document.getElementById('fbTopBar'));
+
+  let activeUser = null;
+  let isAdminUser = false;
+  let activeRigId = '';
+  let syncTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  function showCloudError(msg) { $('fbAuthError').textContent = msg || ''; }
+
+  // Pull rig data from Firestore into LocalStorage and re-render
+  async function pullRigData(rigId) {
+    if (!rigId) return;
+    try {
+      const snap = await getDoc(doc(db, 'rigs', rigId, 'clinicData', 'state'));
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.meta) localStorage.setItem('ccdc40113_clinic_meta_v3', JSON.stringify(d.meta));
+        if (d.patients) localStorage.setItem('ccdc40113_clinic_patients_v3', JSON.stringify(d.patients));
+        if (d.medicines) localStorage.setItem('ccdc40113_clinic_medicines_v3', JSON.stringify(d.medicines));
+        if (d.equipment) localStorage.setItem('ccdc40113_clinic_equipment_v3', JSON.stringify(d.equipment));
+        if (typeof window.renderAll === 'function') window.renderAll();
+        if (typeof window.loadApprovalSignaturesFromMeta === 'function') window.loadApprovalSignaturesFromMeta();
+        if (typeof window.showToast === 'function') window.showToast(`Cloud synced: ${rigId}`);
+      } else {
+        await pushRigData(rigId, true);
+      }
+    } catch (e) {
+      if (typeof window.showToast === 'function') window.showToast('Sync error: ' + (e.message || 'offline'));
+    }
+  }
+
+  // Push local data to Firestore
+  async function pushRigData(rigId, silent = false) {
+    if (!rigId || !activeUser) return;
+    try {
+      const payload = {
+        meta: JSON.parse(localStorage.getItem('ccdc40113_clinic_meta_v3') || '{}'),
+        patients: JSON.parse(localStorage.getItem('ccdc40113_clinic_patients_v3') || '[]'),
+        medicines: JSON.parse(localStorage.getItem('ccdc40113_clinic_medicines_v3') || '[]'),
+        equipment: JSON.parse(localStorage.getItem('ccdc40113_clinic_equipment_v3') || '[]'),
+        updatedAt: new Date().toISOString(),
+        updatedBy: activeUser.email || ''
+      };
+      await setDoc(doc(db, 'rigs', rigId, 'clinicData', 'state'), payload, { merge: true });
+      if (!silent && typeof window.showToast === 'function') window.showToast('Saved to cloud');
+    } catch (e) {
+      if (!silent && typeof window.showToast === 'function') window.showToast('Cloud save pending (offline)');
+    }
+  }
+
+  // Intercept saveStore to auto-sync changes to Firestore
+  const origSaveStore = window.saveStore;
+  if (typeof origSaveStore === 'function') {
+    window.saveStore = function(key, val) {
+      origSaveStore(key, val);
+      if (activeUser && activeRigId) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => pushRigData(activeRigId, true), 1200);
+      }
+    };
+  }
+
+  // Refresh Admin panel lists
+  async function refreshAdminLists() {
+    const rigsSnap = await getDocs(collection(db, 'rigs'));
+    const rigs = [];
+    rigsSnap.forEach(s => rigs.push({ id: s.id, ...s.data() }));
+    const switcher = $('fbRigSwitcher');
+    switcher.innerHTML = rigs.length
+      ? rigs.map(r => `<option value="${r.id}">${r.name || r.id}</option>`).join('')
+      : `<option value="CCDC-40113">CCDC-40113</option>`;
+    if (!activeRigId) activeRigId = rigs.length ? rigs[0].id : 'CCDC-40113';
+    switcher.value = activeRigId;
+
+    $('fbRigsList').innerHTML = rigs.map(r => `
+      <div class="fb-admin-row">
+        <b>${r.id}</b>
+        <span>${r.name || '-'}</span>
+        <button type="button" class="btn btn-danger-soft btn-sm" data-del-rig="${r.id}">&times;</button>
+      </div>`).join('') || '<div class="helper-note">No rigs added yet.</div>';
+
+    const usersSnap = await getDocs(collection(db, 'users'));
+    const nurses = [];
+    usersSnap.forEach(s => nurses.push({ uid: s.id, ...s.data() }));
+    $('fbNursesList').innerHTML = nurses.map(n => `
+      <div class="fb-admin-row">
+        <span><b>${n.email || n.uid}</b><br><small style="color:#64748b">${n.uid}</small></span>
+        <span>${n.rigId || '-'}</span>
+        <button type="button" class="btn btn-danger-soft btn-sm" data-del-nurse="${n.uid}">&times;</button>
+      </div>`).join('') || '<div class="helper-note">No nurses assigned yet.</div>';
+
+    document.querySelectorAll('[data-del-rig]').forEach(btn => {
+      btn.onclick = async () => { await deleteDoc(doc(db, 'rigs', btn.dataset.delRig)); refreshAdminLists(); };
+    });
+    document.querySelectorAll('[data-del-nurse]').forEach(btn => {
+      btn.onclick = async () => { await deleteDoc(doc(db, 'users', btn.dataset.delNurse)); refreshAdminLists(); };
+    });
+  }
+
+  $('fbRigSwitcher').onchange = async () => {
+    activeRigId = $('fbRigSwitcher').value;
+    await pullRigData(activeRigId);
+  };
+  $('fbSyncNowBtn').onclick = () => pullRigData(activeRigId);
+  $('fbAdminBtn').onclick = async () => { await refreshAdminLists(); $('fbAdminModal').classList.add('open'); };
+  $('fbAdminClose').onclick = () => $('fbAdminModal').classList.remove('open');
+
+  $('fbSaveRigBtn').onclick = async () => {
+    const id = $('fbNewRigId').value.trim();
+    const name = $('fbNewRigName').value.trim() || id;
+    if (!id) return;
+    await setDoc(doc(db, 'rigs', id), { name, updatedAt: new Date().toISOString() }, { merge: true });
+    $('fbNewRigId').value = ''; $('fbNewRigName').value = '';
+    await refreshAdminLists();
+  };
+
+  $('fbSaveNurseBtn').onclick = async () => {
+    const uid = $('fbNurseUid').value.trim();
+    const email = $('fbNurseEmail').value.trim();
+    const rigId = $('fbNurseRigId').value.trim();
+    if (!uid || !rigId) return;
+    await setDoc(doc(db, 'users', uid), { email, rigId, role: 'nurse' }, { merge: true });
+    $('fbNurseUid').value = ''; $('fbNurseEmail').value = ''; $('fbNurseRigId').value = '';
+    await refreshAdminLists();
+  };
+
+  async function doLogin() {
+    showCloudError('');
+    const email = $('fbEmail').value.trim();
+    const pass = $('fbPassword').value;
+    if (!email || !pass) { showCloudError('Enter email and password.'); return; }
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (e) {
+      showCloudError('Login failed: check email/password or internet.');
+    }
+  }
+
+  $('fbLoginBtn').onclick = doLogin;
+  $('fbPassword').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  $('fbOfflineBtn').onclick = () => {
+    $('fbAuthOverlay').classList.add('hidden');
+  };
+
+  $('fbLogoutBtn').onclick = async () => {
+    await signOut(auth);
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    activeUser = user;
+    if (!user) {
+      $('fbTopBar').classList.add('hidden');
+      $('fbAuthOverlay').classList.remove('hidden');
+      return;
+    }
+    $('fbAuthOverlay').classList.add('hidden');
+    $('fbTopBar').classList.remove('hidden');
+    isAdminUser = (user.email || '').toLowerCase() === ADMIN_EMAIL;
+    $('fbRoleBadge').textContent = isAdminUser ? 'Admin' : 'Nurse';
+    $('fbUserLabel').textContent = user.email;
+    $('fbAdminBtn').classList.toggle('hidden', !isAdminUser);
+    $('fbRigSwitcher').classList.toggle('hidden', !isAdminUser);
+
+    if (isAdminUser) {
+      await refreshAdminLists();
+      await pullRigData(activeRigId);
+    } else {
+      const uSnap = await getDoc(doc(db, 'users', user.uid));
+      if (uSnap.exists() && uSnap.data().rigId) {
+        activeRigId = uSnap.data().rigId;
+        $('fbUserLabel').textContent = `${user.email} • ${activeRigId}`;
+        await pullRigData(activeRigId);
+      } else {
+        if (typeof window.showToast === 'function') window.showToast('Account not assigned to a rig yet.');
+      }
+    }
+  });
+</script>
+<!-- ==================== END FIREBASE LAYER ==================== -->
+
 </body>
 </html>
