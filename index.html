@@ -596,15 +596,6 @@
             justify-content: space-between;
             gap: 10px;
         }
-        .deduct-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--text-muted);
-            cursor: pointer;
-        }
         .form-actions {
             display: flex;
             flex-wrap: wrap;
@@ -2532,22 +2523,6 @@
             renderPinDots(false);
         }
 
-        // ---------- 3D. PRIORITY 2: QUICK DIAGNOSIS TEMPLATES ----------
-        function applyQuickDiagnosis(term) {
-            const input = document.getElementById('ptComplaint');
-            if (!input) return;
-            const current = toEnDigits(input.value).trim();
-            if (!current) {
-                input.value = term;
-            } else {
-                const existing = current.split(',').map(s => s.trim().toLowerCase());
-                if (!existing.includes(term.toLowerCase())) {
-                    input.value = `${current}, ${term}`;
-                }
-            }
-            input.focus();
-        }
-
         // ---------- 3E. PRIORITY 3: EXCEL (UTF-8 BOM CSV) EXPORT ----------
         function csvEscape(val) {
             const s = toEnDigits(String(val === null || val === undefined ? '' : val));
@@ -3342,48 +3317,11 @@
             document.getElementById('editingPatientId').value = '';
             document.getElementById('patientFormTitle').textContent = 'Add Patient Encounter';
             document.getElementById('patientSubmitBtn').textContent = 'Add Entry';
-            /* deductStockWrap removed */
             setNowDateTime();
             const c = document.getElementById('interventionRows');
             c.innerHTML = '';
             addInterventionRow();
             clearSignaturePad();
-        }
-
-        function deductMatchingStock(interventions) {
-            let meds = loadStore(LS_MEDICINES, DEFAULT_MEDICINES);
-            let eqs = loadStore(LS_EQUIPMENT, DEFAULT_EQUIPMENT);
-            let changedM = false, changedE = false, deducted = 0;
-
-            interventions.forEach(it => {
-                const nameKey = String(it.name || '').trim().toLowerCase();
-                const q = parseInt(toEnDigits(it.qty || ''), 10);
-                if (!nameKey || isNaN(q) || q <= 0) return;
-
-                const mi = meds.findIndex(m => m.name.trim().toLowerCase() === nameKey);
-                if (mi !== -1) {
-                    const cur = getQtyNum(meds[mi].qty);
-                    if (cur !== null) {
-                        meds[mi].qty = String(Math.max(0, cur - q));
-                        changedM = true;
-                        deducted++;
-                        return;
-                    }
-                }
-                const ei = eqs.findIndex(e => e.name.trim().toLowerCase() === nameKey);
-                if (ei !== -1) {
-                    const cur = getQtyNum(eqs[ei].qty);
-                    if (cur !== null) {
-                        eqs[ei].qty = String(Math.max(0, cur - q));
-                        changedE = true;
-                        deducted++;
-                    }
-                }
-            });
-
-            if (changedM) { saveStore(LS_MEDICINES, meds); renderMedicines(); }
-            if (changedE) { saveStore(LS_EQUIPMENT, eqs); renderEquipment(); }
-            return deducted;
         }
 
         function submitPatientForm(e) {
@@ -3440,7 +3378,6 @@
             document.getElementById('editingPatientId').value = p.id;
             document.getElementById('patientFormTitle').textContent = 'Edit Patient Encounter';
             document.getElementById('patientSubmitBtn').textContent = 'Save Changes';
-            /* deductStockWrap removed */
             document.getElementById('ptName').value = toEnDigits(p.name);
             document.getElementById('ptPosition').value = toEnDigits(p.position);
             document.getElementById('ptDate').value = toEnDigits(p.displayDate || isoToDisplayDate(p.isoDate || ''));
@@ -4179,7 +4116,11 @@
                     return;
                 }
                 if (ev.key === 'Escape') {
-                    document.querySelectorAll('.modal-backdrop.open').forEach(bd => bd.classList.remove('open'));
+                    const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+                    if (openModals.length) {
+                        openModals.sort((a, b) => (parseInt(getComputedStyle(b).zIndex, 10) || 0) - (parseInt(getComputedStyle(a).zIndex, 10) || 0));
+                        openModals[0].classList.remove('open');
+                    }
                 }
             });
 
@@ -4378,12 +4319,33 @@
       <div id="fbNursesList" style="max-height:120px;overflow-y:auto;"></div>
       <div class="divider"></div>
       <div class="field">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <label style="margin:0;">3. Activity / Audit Log (Latest 50)</label>
-          <button type="button" id="fbRefreshAuditBtn" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;">Refresh Log</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <label style="margin:0;">3. Activity / Audit Log</label>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" id="fbRefreshAuditBtn" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;">Refresh</button>
+            <button type="button" id="fbClearAuditBtn" class="btn btn-danger-soft btn-sm" style="padding:3px 8px;font-size:11px;">Clear Log</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:6px;margin-bottom:6px;">
+          <input id="fbAuditFilterText" class="input" style="padding:5px 8px;font-size:12px;" placeholder="Filter by email, detail, or date (DD/MM)...">
+          <select id="fbAuditFilterAction" class="select" style="padding:5px 8px;font-size:12px;">
+            <option value="">All Actions</option>
+            <option value="Patient">Patients</option>
+            <option value="Medicine">Medicines</option>
+            <option value="Equipment">Equipment</option>
+            <option value="Site/Settings">Site / Settings</option>
+          </select>
         </div>
         <div id="fbAuditList" style="max-height:200px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 6px;">
           <div class="helper-note" style="padding:6px;">Loading activity log...</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="field">
+        <label>4. Full Cloud Backup (Admin Only)</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="helper-note">Download all rigs, patients, medicines, equipment &amp; users in one JSON file.</span>
+          <button type="button" id="fbExportAllBtn" class="btn btn-csv btn-sm">Export All Rigs (.json)</button>
         </div>
       </div>
     </div>
@@ -4545,9 +4507,43 @@
     return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
+  let cachedAuditRows = [];
+
+  function renderAuditLogs() {
+    const listEl = $('fbAuditList');
+    if (!isAdminUser || !activeRigId) {
+      listEl.innerHTML = '<div class="helper-note" style="padding:6px;">Select a rig to view its activity log.</div>';
+      return;
+    }
+    const textQ = ($('fbAuditFilterText')?.value || '').trim().toLowerCase();
+    const actionQ = ($('fbAuditFilterAction')?.value || '').trim().toLowerCase();
+    const filtered = cachedAuditRows.filter(r => {
+      const act = String(r.action || '').toLowerCase();
+      if (actionQ && !act.includes(actionQ)) return false;
+      if (!textQ) return true;
+      const timeStr = formatAuditTime(r.timestamp).toLowerCase();
+      const hay = `${act} ${r.userEmail || ''} ${r.detail || ''} ${timeStr}`.toLowerCase();
+      return hay.includes(textQ);
+    });
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="helper-note" style="padding:6px;">No matching activity found for ${activeRigId}.</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(r => `
+      <div class="fb-audit-item">
+        <div class="fb-audit-top">
+          <span class="fb-audit-action">${r.action || 'Action'}</span>
+          <span class="fb-audit-time">${formatAuditTime(r.timestamp)}</span>
+        </div>
+        <div class="fb-audit-meta"><b>${r.userEmail || ''}</b> &bull; ${r.detail || ''}</div>
+      </div>
+    `).join('');
+  }
+
   async function refreshAuditLogs() {
     const listEl = $('fbAuditList');
     if (!isAdminUser || !activeRigId) {
+      cachedAuditRows = [];
       listEl.innerHTML = '<div class="helper-note" style="padding:6px;">Select a rig to view its activity log.</div>';
       return;
     }
@@ -4556,24 +4552,12 @@
       const q = query(
         collection(db, 'rigs', activeRigId, 'auditLogs'),
         orderBy('ts', 'desc'),
-        limit(50)
+        limit(100)
       );
       const snap = await getDocs(q);
-      const rows = [];
-      snap.forEach(s => rows.push(s.data()));
-      if (!rows.length) {
-        listEl.innerHTML = `<div class="helper-note" style="padding:6px;">No activity recorded yet for ${activeRigId}.</div>`;
-        return;
-      }
-      listEl.innerHTML = rows.map(r => `
-        <div class="fb-audit-item">
-          <div class="fb-audit-top">
-            <span class="fb-audit-action">${r.action || 'Action'}</span>
-            <span class="fb-audit-time">${formatAuditTime(r.timestamp)}</span>
-          </div>
-          <div class="fb-audit-meta"><b>${r.userEmail || ''}</b> &bull; ${r.detail || ''}</div>
-        </div>
-      `).join('');
+      cachedAuditRows = [];
+      snap.forEach(s => cachedAuditRows.push({ id: s.id, ...s.data() }));
+      renderAuditLogs();
     } catch (e) {
       listEl.innerHTML = '<div class="helper-note" style="padding:6px;color:#be123c;">Could not load log (check Firestore rules or internet).</div>';
     }
@@ -4683,7 +4667,10 @@
       <div class="fb-admin-row">
         <b>${r.id}</b>
         <span>${r.name || '-'}</span>
-        <button type="button" class="btn btn-danger-soft btn-sm" data-del-rig="${r.id}">&times;</button>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px;" data-del-rig="${r.id}" title="Remove from list only (keep cloud data)">Remove</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" style="padding:3px 7px;font-size:11px;" data-deep-del-rig="${r.id}" title="Permanently delete rig and all its cloud data">Delete All</button>
+        </div>
       </div>`).join('') || '<div class="helper-note">No rigs added yet.</div>';
 
     const usersSnap = await getDocs(collection(db, 'users'));
@@ -4701,10 +4688,81 @@
     }).join('') || '<div class="helper-note">No users assigned yet.</div>';
 
     document.querySelectorAll('[data-del-rig]').forEach(btn => {
-      btn.onclick = async () => { await deleteDoc(doc(db, 'rigs', btn.dataset.delRig)); refreshAdminLists(); };
+      btn.onclick = () => {
+        const rigId = btn.dataset.delRig;
+        if (typeof window.openConfirmModal === 'function') {
+          window.openConfirmModal(
+            `Remove Rig "${rigId}"?`,
+            `Remove "${rigId}" from the Admin list only? Its cloud records (patients, medicines, audit log) will be kept safely in Firestore.`,
+            async () => {
+              try {
+                await deleteDoc(doc(db, 'rigs', rigId));
+                await refreshAdminLists();
+                if (typeof window.showToast === 'function') window.showToast(`Rig removed from list: ${rigId}`);
+              } catch (e) {
+                if (typeof window.showToast === 'function') window.showToast('Remove failed: check internet');
+              }
+            },
+            'Remove from List'
+          );
+        }
+      };
+    });
+    document.querySelectorAll('[data-deep-del-rig]').forEach(btn => {
+      btn.onclick = () => {
+        const rigId = btn.dataset.deepDelRig;
+        if (typeof window.openConfirmModal === 'function') {
+          window.openConfirmModal(
+            `PERMANENTLY Delete "${rigId}"?`,
+            `WARNING: This will permanently delete rig "${rigId}" AND all its cloud data (patients, medicines, equipment, and audit logs). This CANNOT be undone!`,
+            async () => {
+              try {
+                if (typeof window.showToast === 'function') window.showToast(`Deleting ${rigId} data...`);
+                // Delete clinicData/state
+                await deleteDoc(doc(db, 'rigs', rigId, 'clinicData', 'state')).catch(() => {});
+                // Delete all auditLogs docs
+                const logsSnap = await getDocs(collection(db, 'rigs', rigId, 'auditLogs'));
+                const delOps = [];
+                logsSnap.forEach(s => delOps.push(deleteDoc(doc(db, 'rigs', rigId, 'auditLogs', s.id))));
+                await Promise.all(delOps);
+                // Delete rig document
+                await deleteDoc(doc(db, 'rigs', rigId));
+                await refreshAdminLists();
+                if (typeof window.showToast === 'function') window.showToast(`Rig & all data deleted: ${rigId}`);
+              } catch (e) {
+                if (typeof window.showToast === 'function') window.showToast('Delete failed: check internet');
+              }
+            },
+            'Delete Permanently'
+          );
+        }
+      };
     });
     document.querySelectorAll('[data-del-nurse]').forEach(btn => {
-      btn.onclick = async () => { await deleteDoc(doc(db, 'users', btn.dataset.delNurse)); refreshAdminLists(); };
+      btn.onclick = async () => {
+        const uid = btn.dataset.delNurse;
+        const row = btn.closest('.fb-admin-row');
+        const label = row ? (row.querySelector('b')?.textContent || uid) : uid;
+        if (typeof window.openConfirmModal === 'function') {
+          window.openConfirmModal(
+            'Remove User Access?',
+            `Are you sure you want to revoke access for "${label}"? They will be signed out immediately and lose access to the rig.`,
+            async () => {
+              try {
+                await deleteDoc(doc(db, 'users', uid));
+                await refreshAdminLists();
+                if (typeof window.showToast === 'function') window.showToast(`Access removed: ${label}`);
+              } catch (e) {
+                if (typeof window.showToast === 'function') window.showToast('Delete failed: check internet');
+              }
+            },
+            'Remove Access'
+          );
+        } else if (window.confirm(`Revoke access for "${label}"?`)) {
+          await deleteDoc(doc(db, 'users', uid));
+          await refreshAdminLists();
+        }
+      };
     });
 
     await refreshAuditLogs();
@@ -4720,6 +4778,74 @@
   $('fbAdminBtn').onclick = async () => { await refreshAdminLists(); $('fbAdminModal').classList.add('open'); };
   $('fbAdminClose').onclick = () => $('fbAdminModal').classList.remove('open');
   $('fbRefreshAuditBtn').onclick = () => refreshAuditLogs();
+  $('fbAuditFilterText').oninput = () => renderAuditLogs();
+  $('fbAuditFilterAction').onchange = () => renderAuditLogs();
+
+  $('fbClearAuditBtn').onclick = () => {
+    if (!isAdminUser || !activeRigId) return;
+    if (typeof window.openConfirmModal === 'function') {
+      window.openConfirmModal(
+        `Clear Audit Log for "${activeRigId}"?`,
+        `Are you sure you want to permanently delete all activity log entries for "${activeRigId}"?`,
+        async () => {
+          try {
+            const logsSnap = await getDocs(collection(db, 'rigs', activeRigId, 'auditLogs'));
+            const delOps = [];
+            logsSnap.forEach(s => delOps.push(deleteDoc(doc(db, 'rigs', activeRigId, 'auditLogs', s.id))));
+            await Promise.all(delOps);
+            cachedAuditRows = [];
+            renderAuditLogs();
+            if (typeof window.showToast === 'function') window.showToast(`Audit log cleared: ${activeRigId}`);
+          } catch (e) {
+            if (typeof window.showToast === 'function') window.showToast('Failed to clear log');
+          }
+        },
+        'Clear Log'
+      );
+    }
+  };
+
+  $('fbExportAllBtn').onclick = async () => {
+    if (!isAdminUser) return;
+    try {
+      if (typeof window.showToast === 'function') window.showToast('Preparing full cloud backup...');
+      const rigsSnap = await getDocs(collection(db, 'rigs'));
+      const allRigs = {};
+      for (const rs of rigsSnap.docs) {
+        const rid = rs.id;
+        const stateSnap = await getDoc(doc(db, 'rigs', rid, 'clinicData', 'state'));
+        allRigs[rid] = {
+          info: rs.data(),
+          state: stateSnap.exists() ? stateSnap.data() : null
+        };
+      }
+      const usersSnap = await getDocs(collection(db, 'users'));
+      const users = [];
+      usersSnap.forEach(us => users.push({ uid: us.id, ...us.data() }));
+
+      const payload = {
+        backupType: 'RigMed_All_Rigs_Full_Backup',
+        exportedAt: new Date().toISOString(),
+        exportedBy: activeUser ? activeUser.email : '',
+        rigs: allRigs,
+        users
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const d = new Date();
+      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      a.download = `RigMed_ALL_RIGS_Backup_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (typeof window.showToast === 'function') window.showToast(`Full backup exported (${Object.keys(allRigs).length} rigs)`);
+    } catch (e) {
+      if (typeof window.showToast === 'function') window.showToast('Backup failed: check internet');
+    }
+  };
 
   $('fbSaveRigBtn').onclick = async () => {
     const id = $('fbNewRigId').value.trim();
