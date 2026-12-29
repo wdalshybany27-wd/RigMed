@@ -1956,9 +1956,11 @@
             'July', 'August', 'September', 'October', 'November', 'December'
         ];
         const DOSAGE_UNITS = [
-            'Tab', 'Cap', 'Lozenges', 'ml Syrup', 'Amp', 'Vial', 'Sachet/Powder',
-            'Cream/Ointment', 'Drops', 'Spray', 'Patch', 'Piece',
-            'Bottle', 'Procedure', 'Other'
+            'Tab', 'Cap', 'Amp', 'Vial', 'Infusion', 'Sachet/Powder',
+            'Strip', 'Piece', 'Cream/Ointment', 'Gel', 'Lozenges',
+            'ml Syrup', 'Spray', 'Drops', 'Syringe', 'Nebulizer',
+            'Patch', 'Suppository', 'Bottle', 'Packet', 'Box',
+            'Procedure', 'Other'
         ];
         const FREQ_OPTIONS = ['STAT', 'OD', 'BD', 'TDS', 'QID', 'PRN', 'IM STAT', 'IV STAT', 'x3 days', 'x5 days'];
         const DIAGNOSIS_LIST = [
@@ -4417,7 +4419,8 @@
   let activeUser = null;
   let isAdminUser = false;
   let isViewerUser = false;
-  let activeRigId = '';
+  const LS_ACTIVE_RIG = 'rigmed_active_rig_id_v1';
+  let activeRigId = localStorage.getItem(LS_ACTIVE_RIG) || '';
   let syncTimer = null;
   let userDocUnsubscribe = null;
 
@@ -4591,7 +4594,28 @@
         if (typeof window.loadApprovalSignaturesFromMeta === 'function') window.loadApprovalSignaturesFromMeta();
         if (typeof window.showToast === 'function') window.showToast(`Cloud synced: ${rigId}`);
       } else if (!isViewerUser) {
+        const freshMeta = Object.assign({}, (typeof DEFAULT_META !== 'undefined' ? DEFAULT_META : {}), {
+          companyName: 'RigMed',
+          rig: rigId,
+          well: '-',
+          logoDataUrl: '',
+          logoWidth: 0,
+          logoHeight: 0,
+          preparedBy: '',
+          hseOfficer: '',
+          rigManager: '',
+          preparedBySig: '',
+          hseOfficerSig: '',
+          rigManagerSig: ''
+        });
+        localStorage.setItem('ccdc40113_clinic_meta_v3', JSON.stringify(freshMeta));
+        localStorage.setItem('ccdc40113_clinic_patients_v3', JSON.stringify([]));
+        localStorage.setItem('ccdc40113_clinic_medicines_v3', JSON.stringify(typeof DEFAULT_MEDICINES !== 'undefined' ? DEFAULT_MEDICINES : []));
+        localStorage.setItem('ccdc40113_clinic_equipment_v3', JSON.stringify(typeof DEFAULT_EQUIPMENT !== 'undefined' ? DEFAULT_EQUIPMENT : []));
+        if (typeof window.renderAll === 'function') window.renderAll();
+        if (typeof window.loadApprovalSignaturesFromMeta === 'function') window.loadApprovalSignaturesFromMeta();
         await pushRigData(rigId, true);
+        if (typeof window.showToast === 'function') window.showToast(`Initialized new rig: ${rigId}`);
       }
     } catch (e) {
       if (typeof window.showToast === 'function') window.showToast('Sync error: ' + (e.message || 'offline'));
@@ -4648,7 +4672,11 @@
     switcher.innerHTML = rigs.length
       ? rigs.map(r => `<option value="${r.id}">${r.name || r.id}</option>`).join('')
       : `<option value="CCDC-40113">CCDC-40113</option>`;
-    if (!activeRigId) activeRigId = rigs.length ? rigs[0].id : 'CCDC-40113';
+    const validIds = rigs.map(r => r.id);
+    if (!activeRigId || (validIds.length && !validIds.includes(activeRigId))) {
+      activeRigId = validIds.length ? validIds[0] : 'CCDC-40113';
+      try { localStorage.setItem(LS_ACTIVE_RIG, activeRigId); } catch (e) {}
+    }
     switcher.value = activeRigId;
 
     $('fbRigsList').innerHTML = rigs.map(r => `
@@ -4684,6 +4712,7 @@
 
   $('fbRigSwitcher').onchange = async () => {
     activeRigId = $('fbRigSwitcher').value;
+    try { localStorage.setItem(LS_ACTIVE_RIG, activeRigId); } catch (e) {}
     await pullRigData(activeRigId);
     if (isAdminUser) await refreshAuditLogs();
   };
