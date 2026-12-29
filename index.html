@@ -4390,7 +4390,7 @@
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
   import {
     getFirestore, doc, getDoc, setDoc, getDocs, addDoc,
-    collection, deleteDoc, query, orderBy, limit
+    collection, deleteDoc, query, orderBy, limit, onSnapshot
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const ADMIN_EMAIL = 'wdalshybany27@gmail.com';
@@ -4416,6 +4416,36 @@
   let isViewerUser = false;
   let activeRigId = '';
   let syncTimer = null;
+  let userDocUnsubscribe = null;
+
+  function clearLocalClinicData() {
+    try {
+      localStorage.removeItem('ccdc40113_clinic_meta_v3');
+      localStorage.removeItem('ccdc40113_clinic_patients_v3');
+      localStorage.removeItem('ccdc40113_clinic_medicines_v3');
+      localStorage.removeItem('ccdc40113_clinic_equipment_v3');
+      localStorage.removeItem('ccdc40113_clinic_last_backup_ts_v3');
+      localStorage.removeItem('ccdc40113_clinic_pin_v3');
+    } catch (e) {}
+  }
+
+  function stopUserWatcher() {
+    if (typeof userDocUnsubscribe === 'function') {
+      try { userDocUnsubscribe(); } catch (e) {}
+      userDocUnsubscribe = null;
+    }
+  }
+
+  async function forceKickOut(reasonMsg) {
+    stopUserWatcher();
+    clearTimeout(syncTimer);
+    clearLocalClinicData();
+    activeRigId = '';
+    isViewerUser = false;
+    document.body.classList.remove('viewer-mode');
+    try { await signOut(auth); } catch (e) {}
+    if (reasonMsg) showCloudError(reasonMsg);
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -4702,10 +4732,12 @@
   };
 
   $('fbLogoutBtn').onclick = async () => {
+    stopUserWatcher();
     await signOut(auth);
   };
 
   onAuthStateChanged(auth, async (user) => {
+    stopUserWatcher();
     activeUser = user;
     if (!user) {
       applyRoleUI('nurse');
@@ -4725,18 +4757,26 @@
       await refreshAdminLists();
       await pullRigData(activeRigId);
     } else {
-      const uSnap = await getDoc(doc(db, 'users', user.uid));
-      if (uSnap.exists() && uSnap.data().rigId) {
+      let initialLoadDone = false;
+      userDocUnsubscribe = onSnapshot(doc(db, 'users', user.uid), async (uSnap) => {
+        if (!uSnap.exists() || !uSnap.data().rigId) {
+          await forceKickOut('Your access was revoked by Admin. Local data cleared.');
+          return;
+        }
         const uData = uSnap.data();
         const role = (uData.role === 'viewer') ? 'viewer' : 'nurse';
+        const newRigId = uData.rigId;
+        const rigOrRoleChanged = (activeRigId !== newRigId) || (isViewerUser !== (role === 'viewer'));
         applyRoleUI(role);
-        activeRigId = uData.rigId;
+        activeRigId = newRigId;
         $('fbUserLabel').textContent = `${user.email} • ${activeRigId}`;
-        await pullRigData(activeRigId);
-      } else {
-        applyRoleUI('viewer');
-        if (typeof window.showToast === 'function') window.showToast('Account not assigned to a rig yet.');
-      }
+        if (!initialLoadDone || rigOrRoleChanged) {
+          initialLoadDone = true;
+          await pullRigData(activeRigId);
+        }
+      }, async () => {
+        // Ignore transient offline errors
+      });
     }
   });
 </script>
