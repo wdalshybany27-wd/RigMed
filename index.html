@@ -1778,13 +1778,6 @@
                     <label for="setWell">Well / Field / Location</label>
                     <input id="setWell" type="text" class="input num" required placeholder="e.g., Shams-4">
                 </div>
-                <div class="field">
-                    <label for="setBrandColor">PDF Report Brand Color (Executive Summary)</label>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <input id="setBrandColor" type="color" value="#0f766e" style="width:48px;height:36px;border:1px solid var(--border);border-radius:8px;padding:2px;cursor:pointer;background:#fff;">
-                        <span class="helper-note">Used in the Executive Monthly Summary PDF header, KPI cards &amp; charts.</span>
-                    </div>
-                </div>
                 <div class="form-actions" style="margin-top:4px;">
                     <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary">Save Settings</button>
@@ -2165,7 +2158,7 @@
             rigManagerSig: '',
             rigManagerSigW: 0,
             rigManagerSigH: 0,
-            brandColor: '#0f766e'
+            brandColor: '#334155'
         };
 
         const DEFAULT_MEDICINES = [
@@ -2901,7 +2894,6 @@
             document.getElementById('setRig').value = toEnDigits(meta.rig || '');
             document.getElementById('setWell').value = toEnDigits(meta.well || '');
             document.getElementById('setIconText').value = toEnDigits(meta.iconText || '+');
-            document.getElementById('setBrandColor').value = meta.brandColor || '#0f766e';
             renderLogoBox(document.getElementById('settingsLogoPreview'), meta, meta.iconText || '+');
             document.getElementById('removeLogoBtn').classList.toggle('hidden', !meta.logoDataUrl);
             document.getElementById('newPinInput').value = '';
@@ -2920,7 +2912,6 @@
             meta.rig = toEnDigits(document.getElementById('setRig').value.trim()) || '-';
             meta.well = toEnDigits(document.getElementById('setWell').value.trim()) || '-';
             meta.iconText = toEnDigits(document.getElementById('setIconText').value.trim()).slice(0, 3) || '+';
-            meta.brandColor = document.getElementById('setBrandColor').value || '#0f766e';
             if (tempLogoDataUrl !== undefined) {
                 meta.logoDataUrl = tempLogoDataUrl;
                 meta.logoWidth = tempLogoW;
@@ -4268,7 +4259,7 @@
         function generateExecutiveSummaryPDF() {
             const meta = loadStore(LS_META, DEFAULT_META);
             const pts = loadStore(LS_PATIENTS, []).filter(p => Number(p.year) === Number(meta.year) && Number(p.month) === Number(meta.month));
-            const brand = hexToRgb01(meta.brandColor || '#0f766e');
+            const brand = hexToRgb01('#334155');
             const lightBrand = [brand[0] * 0.12 + 0.88, brand[1] * 0.12 + 0.88, brand[2] * 0.12 + 0.88];
 
             // Compute stats (KPIs: Total Cases, Top Diagnosis, Top Intervention — NO stock/expiry KPIs)
@@ -4458,7 +4449,7 @@
             const meta = loadStore(LS_META, DEFAULT_META);
             const p = loadStore(LS_PATIENTS, []).find(x => x.id === patientId);
             if (!p) { showToast('Patient record not found'); return; }
-            const brand = hexToRgb01(meta.brandColor || '#0f766e');
+            const brand = hexToRgb01('#334155');
             const pageW = 595.28, pageH = 841.89, margin = 32, cw = pageW - margin * 2;
             const cmds = [];
             const extraImages = [];
