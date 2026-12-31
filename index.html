@@ -1097,6 +1097,43 @@
             line-height: 1.4;
         }
 
+        
+        /* Vitals Mini-Strip */
+        .vitals-box {
+            margin-top: 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+        @media (max-width: 720px) {
+            .vitals-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        /* Admin Multi-Rig Dashboard */
+        .fb-dash-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .fb-dash-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .fb-dash-card.warn { border-left-color: var(--danger); }
+        .fb-dash-card h4 { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .fb-dash-stat { display: flex; justify-content: space-between; margin: 2px 0; color: #334155; }
+
         /* Clean Print Stylesheet (Universal Mobile & Arabic PDF fallback) */
         .print-only-header { display: none; }
         @media print {
@@ -1401,6 +1438,37 @@
                             </div>
                         </div>
 
+                        
+                        <!-- Optional Vitals Mini-Strip -->
+                        <div class="vitals-box">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <h3 style="font-size:13px;font-weight:800;color:var(--text);">Vital Signs (Optional)</h3>
+                                <span class="helper-note">Appears in record &amp; Referral PDF only if filled</span>
+                            </div>
+                            <div class="vitals-grid">
+                                <div class="field">
+                                    <label for="ptBp">BP (mmHg)</label>
+                                    <input id="ptBp" type="text" class="input num" placeholder="e.g. 120/80">
+                                </div>
+                                <div class="field">
+                                    <label for="ptHr">HR (bpm)</label>
+                                    <input id="ptHr" type="text" class="input num" placeholder="e.g. 78">
+                                </div>
+                                <div class="field">
+                                    <label for="ptTemp">Temp (&deg;C)</label>
+                                    <input id="ptTemp" type="text" class="input num" placeholder="e.g. 36.8">
+                                </div>
+                                <div class="field">
+                                    <label for="ptSpo2">SpO2 (%)</label>
+                                    <input id="ptSpo2" type="text" class="input num" placeholder="e.g. 98">
+                                </div>
+                                <div class="field">
+                                    <label for="ptRbs">RBS (mg/dL)</label>
+                                    <input id="ptRbs" type="text" class="input num" placeholder="e.g. 110">
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Dynamic Multiple Interventions List -->
                         <div class="interventions-box">
                             <div class="interventions-head">
@@ -1449,6 +1517,7 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-danger-soft btn-sm" onclick="askClearMonthPatients()">Clear Month</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="generateExecutiveSummaryPDF()" title="Color-coded Executive Monthly Summary PDF">Stats PDF</button>
                     <button type="button" class="btn btn-pdf" onclick="generatePatientsPDF()">PDF</button>
                 </div>
             </div>
@@ -1467,7 +1536,7 @@
                                 <th>Intervention (medicine)</th>
                                 <th>Dosage</th>
                                 <th style="width:96px;text-align:center;">Signature</th>
-                                <th style="width:92px;text-align:center;">Actions</th>
+                                <th style="width:122px;text-align:center;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="patientsTbody"></tbody>
@@ -1501,6 +1570,7 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('medicine')">+ Add Medicine</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
+                    <button type="button" class="btn btn-warn btn-sm" onclick="generateRestockOrderPDF()" title="Order Request PDF for Out-of-Stock (0) &amp; Low-Stock (1-2) items">Order PDF</button>
                     <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('medicine')">PDF</button>
                 </div>
             </div>
@@ -1550,6 +1620,7 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('equipment')">+ Add Item</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
+                    <button type="button" class="btn btn-warn btn-sm" onclick="generateRestockOrderPDF()" title="Order Request PDF for Out-of-Stock (0) &amp; Low-Stock (1-2) items">Order PDF</button>
                     <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('equipment')">PDF</button>
                 </div>
             </div>
@@ -1706,6 +1777,13 @@
                 <div class="field">
                     <label for="setWell">Well / Field / Location</label>
                     <input id="setWell" type="text" class="input num" required placeholder="e.g., Shams-4">
+                </div>
+                <div class="field">
+                    <label for="setBrandColor">PDF Report Brand Color (Executive Summary)</label>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input id="setBrandColor" type="color" value="#0f766e" style="width:48px;height:36px;border:1px solid var(--border);border-radius:8px;padding:2px;cursor:pointer;background:#fff;">
+                        <span class="helper-note">Used in the Executive Monthly Summary PDF header, KPI cards &amp; charts.</span>
+                    </div>
                 </div>
                 <div class="form-actions" style="margin-top:4px;">
                     <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">Cancel</button>
@@ -2086,7 +2164,8 @@
             hseOfficerSigH: 0,
             rigManagerSig: '',
             rigManagerSigW: 0,
-            rigManagerSigH: 0
+            rigManagerSigH: 0,
+            brandColor: '#0f766e'
         };
 
         const DEFAULT_MEDICINES = [
@@ -2822,6 +2901,7 @@
             document.getElementById('setRig').value = toEnDigits(meta.rig || '');
             document.getElementById('setWell').value = toEnDigits(meta.well || '');
             document.getElementById('setIconText').value = toEnDigits(meta.iconText || '+');
+            document.getElementById('setBrandColor').value = meta.brandColor || '#0f766e';
             renderLogoBox(document.getElementById('settingsLogoPreview'), meta, meta.iconText || '+');
             document.getElementById('removeLogoBtn').classList.toggle('hidden', !meta.logoDataUrl);
             document.getElementById('newPinInput').value = '';
@@ -2840,6 +2920,7 @@
             meta.rig = toEnDigits(document.getElementById('setRig').value.trim()) || '-';
             meta.well = toEnDigits(document.getElementById('setWell').value.trim()) || '-';
             meta.iconText = toEnDigits(document.getElementById('setIconText').value.trim()).slice(0, 3) || '+';
+            meta.brandColor = document.getElementById('setBrandColor').value || '#0f766e';
             if (tempLogoDataUrl !== undefined) {
                 meta.logoDataUrl = tempLogoDataUrl;
                 meta.logoWidth = tempLogoW;
@@ -3351,6 +3432,13 @@
                 name: toEnDigits(document.getElementById('ptName').value.trim()),
                 position: toEnDigits(document.getElementById('ptPosition').value.trim()),
                 complaint: toEnDigits(document.getElementById('ptComplaint').value.trim()),
+                vitals: {
+                    bp: toEnDigits((document.getElementById('ptBp')?.value || '').trim()),
+                    hr: toEnDigits((document.getElementById('ptHr')?.value || '').trim()),
+                    temp: toEnDigits((document.getElementById('ptTemp')?.value || '').trim()),
+                    spo2: toEnDigits((document.getElementById('ptSpo2')?.value || '').trim()),
+                    rbs: toEnDigits((document.getElementById('ptRbs')?.value || '').trim())
+                },
                 interventions,
                 signatureDataUrl: sig.dataUrl,
                 signatureWidth: sig.width,
@@ -3383,6 +3471,12 @@
             document.getElementById('ptDate').value = toEnDigits(p.displayDate || isoToDisplayDate(p.isoDate || ''));
             document.getElementById('ptTime').value = toEnDigits(p.time || '');
             document.getElementById('ptComplaint').value = toEnDigits(p.complaint);
+            const v = p.vitals || {};
+            if (document.getElementById('ptBp')) document.getElementById('ptBp').value = toEnDigits(v.bp || '');
+            if (document.getElementById('ptHr')) document.getElementById('ptHr').value = toEnDigits(v.hr || '');
+            if (document.getElementById('ptTemp')) document.getElementById('ptTemp').value = toEnDigits(v.temp || '');
+            if (document.getElementById('ptSpo2')) document.getElementById('ptSpo2').value = toEnDigits(v.spo2 || '');
+            if (document.getElementById('ptRbs')) document.getElementById('ptRbs').value = toEnDigits(v.rbs || '');
             const c = document.getElementById('interventionRows');
             c.innerHTML = '';
             const list = Array.isArray(p.interventions) && p.interventions.length ? p.interventions : [];
@@ -3460,11 +3554,21 @@
                         <td style="font-weight:700;">${escHtml(toEnDigits(p.name))}</td>
                         <td>${escHtml(toEnDigits(p.position || '-'))}</td>
                         <td class="num" style="white-space:nowrap;font-size:12px;">${escHtml(toEnDigits(p.timeDay))}</td>
-                        <td>${escHtml(toEnDigits(p.complaint))}</td>
+                        <td>${escHtml(toEnDigits(p.complaint))}${(() => {
+                    const v = p.vitals || {};
+                    const parts = [];
+                    if (v.bp) parts.push('BP ' + v.bp);
+                    if (v.hr) parts.push('HR ' + v.hr);
+                    if (v.temp) parts.push('T ' + v.temp + 'C');
+                    if (v.spo2) parts.push('SpO2 ' + v.spo2 + '%');
+                    if (v.rbs) parts.push('RBS ' + v.rbs);
+                    return parts.length ? `<div style="font-size:10.5px;color:var(--text-soft);margin-top:2px;" class="num">${escHtml(parts.join(' | '))}</div>` : '';
+                })()}</td>
                         <td style="color:var(--blue);font-weight:600;">${intHtml}</td>
                         <td style="white-space:nowrap;font-weight:600;">${doseHtml}</td>
                         <td style="text-align:center;">${sigCell}</td>
                         <td style="text-align:center;white-space:nowrap;">
+                            <button type="button" class="btn btn-outline btn-icon" onclick="generateReferralPDF('${p.id}')" title="Referral / Medevac PDF" style="color:var(--primary);border-color:var(--primary-border);">&#128203;</button>
                             <button type="button" class="btn btn-outline btn-icon" onclick="editPatient('${p.id}')" title="Edit">&#9998;</button>
                             <button type="button" class="btn btn-danger-soft btn-icon" onclick="deletePatient('${p.id}')" title="Delete">&times;</button>
                         </td>
@@ -4079,6 +4183,414 @@
             presentPdf(blob, `${safeFilenamePart(meta.rig)}_${isMed ? 'Medicine' : 'Equipment'}_Inventory_${MONTHS[meta.month]}_${meta.year}.pdf`);
         }
 
+        
+        // ---------- 17B. EXECUTIVE SUMMARY PDF, RESTOCK ORDER PDF & REFERRAL PDF ----------
+        function hexToRgb01(hex) {
+            const h = String(hex || '#0f766e').replace('#', '').trim();
+            if (!/^[0-9a-fA-F]{6}$/.test(h)) return [0.06, 0.46, 0.43];
+            return [
+                parseInt(h.slice(0, 2), 16) / 255,
+                parseInt(h.slice(2, 4), 16) / 255,
+                parseInt(h.slice(4, 6), 16) / 255
+            ];
+        }
+
+        function compileSingleOrMultiPagePdf(pagesStreams, meta, extraImages, pageW, pageH) {
+            const logoBytes = meta.logoDataUrl ? dataUrlToBinaryBytes(meta.logoDataUrl) : null;
+            const hasLogo = !!(logoBytes && meta.logoWidth > 0 && meta.logoHeight > 0);
+
+            const encoder = new TextEncoder();
+            const chunks = [];
+            let bytePos = 0;
+            const offsets = [0];
+            function pushStr(s) { const u = encoder.encode(s); chunks.push(u); bytePos += u.length; }
+            function pushBytes(u) { chunks.push(u); bytePos += u.length; }
+
+            const objs = [];
+            function addStrObj(body) { objs.push({ type: 'str', body }); return objs.length; }
+            function addImgObj(headerStr, imgBytes) { objs.push({ type: 'img', headerStr, imgBytes }); return objs.length; }
+
+            const font1Id = addStrObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+            const font2Id = addStrObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+            const imgId = hasLogo ? addImgObj(
+                `<< /Type /XObject /Subtype /Image /Width ${meta.logoWidth} /Height ${meta.logoHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoBytes.length} >>\nstream\n`,
+                logoBytes
+            ) : 0;
+
+            (extraImages || []).forEach(ei => {
+                ei.objId = addImgObj(
+                    `<< /Type /XObject /Subtype /Image /Width ${ei.width} /Height ${ei.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${ei.bytes.length} >>\nstream\n`,
+                    ei.bytes
+                );
+            });
+
+            const xobjEntries = [];
+            if (hasLogo) xobjEntries.push(`/Im1 ${imgId} 0 R`);
+            (extraImages || []).forEach(ei => xobjEntries.push(`${ei.refName} ${ei.objId} 0 R`));
+            const xobjPart = xobjEntries.length ? ` /XObject << ${xobjEntries.join(' ')} >>` : '';
+
+            const totalPages = pagesStreams.length;
+            const pageIds = [];
+            pagesStreams.forEach((rawStream, i) => {
+                const label = `Page ${i + 1} of ${totalPages}`;
+                const tx = pageW - 28 - approxTextWidth(label, 7.5, false);
+                const stream = rawStream + `\nBT /F1 7.5 Tf 0.4 0.45 0.55 rg 1 0 0 1 ${tx.toFixed(2)} 14.00 Tm (${pdfEscape(label)}) Tj ET`;
+                const contentId = addStrObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+                const pageId = addStrObj(
+                    `<< /Type /Page /Parent PAGES_REF /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] ` +
+                    `/Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >>${xobjPart} >> ` +
+                    `/Contents ${contentId} 0 R >>`
+                );
+                pageIds.push(pageId);
+            });
+
+            const pagesId = addStrObj(`<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
+            pageIds.forEach(pid => { objs[pid - 1].body = objs[pid - 1].body.replace('PAGES_REF', `${pagesId} 0 R`); });
+            const catalogId = addStrObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+            pushStr('%PDF-1.4\n');
+            objs.forEach((o, i) => {
+                offsets.push(bytePos);
+                pushStr(`${i + 1} 0 obj\n`);
+                if (o.type === 'str') pushStr(o.body);
+                else { pushStr(o.headerStr); pushBytes(o.imgBytes); pushStr('\nendstream'); }
+                pushStr('\nendobj\n');
+            });
+            const xrefOffset = bytePos;
+            pushStr(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`);
+            for (let i = 1; i <= objs.length; i++) pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+            pushStr(`trailer\n<< /Size ${objs.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+            return new Blob(chunks, { type: 'application/pdf' });
+        }
+
+        function generateExecutiveSummaryPDF() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const pts = loadStore(LS_PATIENTS, []).filter(p => Number(p.year) === Number(meta.year) && Number(p.month) === Number(meta.month));
+            const brand = hexToRgb01(meta.brandColor || '#0f766e');
+            const lightBrand = [brand[0] * 0.12 + 0.88, brand[1] * 0.12 + 0.88, brand[2] * 0.12 + 0.88];
+
+            // Compute stats (KPIs: Total Cases, Top Diagnosis, Top Intervention — NO stock/expiry KPIs)
+            const dxCounts = {};
+            const deptCounts = {};
+            const intCounts = {};
+            const weekCounts = { 'Week 1 (1-7)': 0, 'Week 2 (8-14)': 0, 'Week 3 (15-21)': 0, 'Week 4 (22-31)': 0 };
+
+            pts.forEach(p => {
+                const dx = pdfSafeText((p.complaint || 'Unspecified').split(' - ')[0]) || 'Unspecified';
+                dxCounts[dx] = (dxCounts[dx] || 0) + 1;
+                const dept = pdfSafeText(p.position || 'Not Specified') || 'Not Specified';
+                deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+                (Array.isArray(p.interventions) ? p.interventions : []).forEach(it => {
+                    const nm = pdfSafeText(it.name || '');
+                    if (nm && nm !== '-') intCounts[nm] = (intCounts[nm] || 0) + 1;
+                });
+                const iso = String(p.isoDate || '');
+                const day = iso.length >= 10 ? parseInt(iso.slice(8, 10), 10) : 0;
+                if (day >= 1 && day <= 7) weekCounts['Week 1 (1-7)']++;
+                else if (day >= 8 && day <= 14) weekCounts['Week 2 (8-14)']++;
+                else if (day >= 15 && day <= 21) weekCounts['Week 3 (15-21)']++;
+                else if (day >= 22) weekCounts['Week 4 (22-31)']++;
+            });
+
+            const sortTop = (obj, n = 6) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n);
+            const topDx = sortTop(dxCounts, 6);
+            const topDept = sortTop(deptCounts, 6);
+            const topInt = sortTop(intCounts, 1);
+            const weekEntries = Object.entries(weekCounts);
+
+            const pageW = 595.28, pageH = 841.89, margin = 28, cw = pageW - margin * 2;
+            const cmds = [];
+            const extraImages = [];
+            function regImg(dataUrl, w, h) {
+                const bytes = dataUrlToBinaryBytes(dataUrl);
+                if (!bytes) return null;
+                const refName = '/ImS' + (extraImages.length + 1);
+                extraImages.push({ refName, bytes, width: w || 240, height: h || 80, objId: 0 });
+                return { refName, width: w || 240, height: h || 80 };
+            }
+            function rect(x, yTop, w, h, fill, stroke, lw = 0.6) {
+                const y = pageH - yTop - h;
+                if (fill) cmds.push(`${fill[0].toFixed(3)} ${fill[1].toFixed(3)} ${fill[2].toFixed(3)} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+                if (stroke) cmds.push(`${lw} w ${stroke[0].toFixed(3)} ${stroke[1].toFixed(3)} ${stroke[2].toFixed(3)} RG ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+            }
+            function txt(s, x, yTop, sz, bold, rgb = [0.06, 0.09, 0.16], align = 'left') {
+                const safe = pdfSafeText(s);
+                if (!safe) return;
+                const y = pageH - yTop;
+                const w = approxTextWidth(safe, sz, bold);
+                let tx = x;
+                if (align === 'center') tx = x - w / 2;
+                else if (align === 'right') tx = x - w;
+                cmds.push(`BT ${bold ? '/F2' : '/F1'} ${sz.toFixed(1)} Tf ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} rg 1 0 0 1 ${tx.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(safe)}) Tj ET`);
+            }
+            function line(x1, y1Top, x2, y2Top, rgb = [0.39, 0.45, 0.55], lw = 0.7) {
+                cmds.push(`${lw} w ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} RG ${x1.toFixed(2)} ${(pageH - y1Top).toFixed(2)} m ${x2.toFixed(2)} ${(pageH - y2Top).toFixed(2)} l S`);
+            }
+
+            // Colored Header Banner
+            rect(0, 0, pageW, 86, brand, null);
+            const hasLogo = !!(meta.logoDataUrl && dataUrlToBinaryBytes(meta.logoDataUrl) && meta.logoWidth > 0 && meta.logoHeight > 0);
+            if (hasLogo) {
+                const maxB = 46;
+                const sc = Math.min(maxB / meta.logoWidth, maxB / meta.logoHeight);
+                const lw = meta.logoWidth * sc, lh = meta.logoHeight * sc;
+                rect(margin - 3, 18, maxB + 6, maxB + 6, [1, 1, 1], null);
+                cmds.push(`q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${(margin + (maxB - lw) / 2).toFixed(2)} ${(pageH - 21 - maxB + (maxB - lh) / 2).toFixed(2)} cm /Im1 Do Q`);
+            }
+            txt('EXECUTIVE MONTHLY SUMMARY REPORT', pageW / 2 + (hasLogo ? 14 : 0), 36, 15, true, [1, 1, 1], 'center');
+            txt(`${meta.companyName || 'RigMed'}  |  Rig: ${meta.rig}  |  Well: ${meta.well}  |  ${MONTHS[meta.month]} ${meta.year}`, pageW / 2 + (hasLogo ? 14 : 0), 58, 9.5, false, [0.92, 0.96, 0.96], 'center');
+
+            // 3 KPI Cards (NO Out-of-Stock / Expiry cards per request)
+            const kpiY = 104, kpiH = 58, kpiGap = 10, kpiW = (cw - kpiGap * 2) / 3;
+            const kpis = [
+                { label: 'TOTAL PATIENT CASES', val: String(pts.length), sub: `${MONTHS[meta.month]} ${meta.year}` },
+                { label: 'TOP DIAGNOSIS', val: topDx.length ? topDx[0][0].slice(0, 18) : 'N/A', sub: topDx.length ? `${topDx[0][1]} cases` : 'No data' },
+                { label: 'TOP INTERVENTION', val: topInt.length ? topInt[0][0].slice(0, 18) : 'N/A', sub: topInt.length ? `${topInt[0][1]} times` : 'No data' }
+            ];
+            kpis.forEach((k, i) => {
+                const kx = margin + i * (kpiW + kpiGap);
+                rect(kx, kpiY, kpiW, kpiH, lightBrand, brand, 0.8);
+                rect(kx, kpiY, 4, kpiH, brand, null);
+                txt(k.label, kx + 10, kpiY + 15, 7.5, true, brand);
+                txt(k.val, kx + 10, kpiY + 36, k.val.length > 10 ? 11.5 : 18, true, [0.06, 0.09, 0.16]);
+                txt(k.sub, kx + 10, kpiY + 50, 8, false, [0.35, 0.41, 0.5]);
+            });
+
+            // Helper to draw horizontal Bar Chart
+            function drawBarChart(title, entries, startY, barRgb) {
+                txt(title, margin, startY, 10.5, true, brand);
+                line(margin, startY + 5, pageW - margin, startY + 5, brand, 0.9);
+                if (!entries.length || entries.every(e => e[1] === 0)) {
+                    txt('No cases recorded for this period.', margin + 6, startY + 26, 9, false, [0.45, 0.5, 0.58]);
+                    return startY + 46;
+                }
+                const maxVal = Math.max(1, ...entries.map(e => e[1]));
+                const labelW = 165, countW = 42, barMaxW = cw - labelW - countW - 10;
+                let y = startY + 18;
+                entries.forEach(([label, cnt]) => {
+                    const bw = (cnt / maxVal) * barMaxW;
+                    txt(String(label).slice(0, 28), margin, y + 10, 8.5, false, [0.15, 0.2, 0.28]);
+                    rect(margin + labelW, y, barMaxW, 13, [0.94, 0.96, 0.98], null);
+                    if (bw > 0) rect(margin + labelW, y, bw, 13, barRgb, null);
+                    txt(String(cnt), pageW - margin, y + 10, 8.5, true, [0.06, 0.09, 0.16], 'right');
+                    y += 20;
+                });
+                return y + 14;
+            }
+
+            let curY = kpiY + kpiH + 28;
+            curY = drawBarChart('1. CASES BY DIAGNOSIS (TOP 6)', topDx, curY, brand);
+            curY = drawBarChart('2. CASES BY DEPARTMENT / COMPANY (TOP 6)', topDept, curY, [0.11, 0.31, 0.85]);
+            curY = drawBarChart('3. WEEKLY CASE DISTRIBUTION', weekEntries, curY, [0.02, 0.47, 0.34]);
+
+            // Approval Signatures Footer
+            const fy = pageH - 82;
+            line(margin, fy - 12, pageW - margin, fy - 12, [0.8, 0.84, 0.88], 0.8);
+            const sigCols = [
+                { label: 'Prepared By:', val: meta.preparedBy || '', sigDataUrl: meta.preparedBySig || '', sigW: meta.preparedBySigW || 240, sigH: meta.preparedBySigH || 80 },
+                { label: 'Reviewed By: HSE Officer', val: meta.hseOfficer || '', sigDataUrl: meta.hseOfficerSig || '', sigW: meta.hseOfficerSigW || 240, sigH: meta.hseOfficerSigH || 80 },
+                { label: 'Rig Manager:', val: meta.rigManager || '', sigDataUrl: meta.rigManagerSig || '', sigW: meta.rigManagerSigW || 240, sigH: meta.rigManagerSigH || 80 }
+            ];
+            const sigW = cw / 3;
+            sigCols.forEach((sc, i) => {
+                const sx = margin + i * sigW;
+                txt(sc.label, sx, fy, 9, true, [0.06, 0.09, 0.16]);
+                if (sc.val) txt(sc.val, sx, fy + 16, 9, false, [0.15, 0.2, 0.28]);
+                if (sc.sigDataUrl) {
+                    const reg = regImg(sc.sigDataUrl, sc.sigW, sc.sigH);
+                    if (reg) {
+                        const sScale = Math.min(76 / reg.width, 24 / reg.height);
+                        const iw = reg.width * sScale, ih = reg.height * sScale;
+                        cmds.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(sx + sigW - 22 - iw).toFixed(2)} ${(pageH - (fy + 22)).toFixed(2)} cm ${reg.refName} Do Q`);
+                    }
+                }
+                line(sx, fy + 24, sx + sigW - 22, fy + 24, [0.39, 0.45, 0.55], 0.6);
+            });
+
+            const blob = compileSingleOrMultiPagePdf([cmds.join('\n')], meta, extraImages, pageW, pageH);
+            presentPdf(blob, `${safeFilenamePart(meta.rig)}_Executive_Summary_${MONTHS[meta.month]}_${meta.year}.pdf`);
+        }
+
+        function generateRestockOrderPDF() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const meds = loadStore(LS_MEDICINES, DEFAULT_MEDICINES);
+            const eqs = loadStore(LS_EQUIPMENT, DEFAULT_EQUIPMENT);
+            const needed = [];
+            const collect = (arr, cat) => arr.forEach(item => {
+                const qn = getQtyNum(item.qty);
+                // Strictly Out of Stock (0) or Low Stock (1-2) ONLY — no expiring items
+                if (qn !== null && qn <= 2) {
+                    needed.push([
+                        String(needed.length + 1),
+                        cat,
+                        item.name || '',
+                        String(item.qty || '0'),
+                        item.remarks || '',
+                        '' // Requested Qty (blank for procurement/admin to fill)
+                    ]);
+                }
+            });
+            collect(meds, 'Medicine');
+            collect(eqs, 'Equipment');
+
+            const rows = needed.length ? needed : [['-', '-', 'No out-of-stock (0) or low-stock (1-2) items found.', '-', '-', '-']];
+            const blob = buildPdfDocument({
+                landscape: false,
+                title: 'Medical Stock Replenishment Order Request',
+                meta,
+                fontSize: 8.5,
+                columns: [
+                    { header: 'Sr', width: 6, align: 'center' },
+                    { header: 'Category', width: 14, align: 'center' },
+                    { header: 'Item Name', width: 42 },
+                    { header: 'Current Qty', width: 12, align: 'center', bold: true },
+                    { header: 'Unit', width: 12, align: 'center' },
+                    { header: 'Requested Qty', width: 14, align: 'center' }
+                ],
+                rows
+            });
+            presentPdf(blob, `${safeFilenamePart(meta.rig)}_Order_Request_${MONTHS[meta.month]}_${meta.year}.pdf`);
+        }
+
+        function generateReferralPDF(patientId) {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            const p = loadStore(LS_PATIENTS, []).find(x => x.id === patientId);
+            if (!p) { showToast('Patient record not found'); return; }
+            const brand = hexToRgb01(meta.brandColor || '#0f766e');
+            const pageW = 595.28, pageH = 841.89, margin = 32, cw = pageW - margin * 2;
+            const cmds = [];
+            const extraImages = [];
+            function regImg(dataUrl, w, h) {
+                const bytes = dataUrlToBinaryBytes(dataUrl);
+                if (!bytes) return null;
+                const refName = '/ImS' + (extraImages.length + 1);
+                extraImages.push({ refName, bytes, width: w || 240, height: h || 80, objId: 0 });
+                return { refName, width: w || 240, height: h || 80 };
+            }
+            function rect(x, yTop, w, h, fill, stroke, lw = 0.7) {
+                const y = pageH - yTop - h;
+                if (fill) cmds.push(`${fill[0].toFixed(3)} ${fill[1].toFixed(3)} ${fill[2].toFixed(3)} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+                if (stroke) cmds.push(`${lw} w ${stroke[0].toFixed(3)} ${stroke[1].toFixed(3)} ${stroke[2].toFixed(3)} RG ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
+            }
+            function txt(s, x, yTop, sz, bold, rgb = [0.06, 0.09, 0.16], align = 'left') {
+                const safe = pdfSafeText(s);
+                if (!safe) return;
+                const y = pageH - yTop;
+                const w = approxTextWidth(safe, sz, bold);
+                let tx = x;
+                if (align === 'center') tx = x - w / 2;
+                else if (align === 'right') tx = x - w;
+                cmds.push(`BT ${bold ? '/F2' : '/F1'} ${sz.toFixed(1)} Tf ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} rg 1 0 0 1 ${tx.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(safe)}) Tj ET`);
+            }
+            function line(x1, y1Top, x2, y2Top, rgb = [0.39, 0.45, 0.55], lw = 0.7) {
+                cmds.push(`${lw} w ${rgb[0].toFixed(3)} ${rgb[1].toFixed(3)} ${rgb[2].toFixed(3)} RG ${x1.toFixed(2)} ${(pageH - y1Top).toFixed(2)} m ${x2.toFixed(2)} ${(pageH - y2Top).toFixed(2)} l S`);
+            }
+
+            // Header
+            const hasLogo = !!(meta.logoDataUrl && dataUrlToBinaryBytes(meta.logoDataUrl) && meta.logoWidth > 0 && meta.logoHeight > 0);
+            if (hasLogo) {
+                const sc = Math.min(44 / meta.logoWidth, 44 / meta.logoHeight);
+                const lw = meta.logoWidth * sc, lh = meta.logoHeight * sc;
+                cmds.push(`q ${lw.toFixed(2)} 0 0 ${lh.toFixed(2)} ${margin.toFixed(2)} ${(pageH - 28 - lh).toFixed(2)} cm /Im1 Do Q`);
+            }
+            txt('MEDICAL REFERRAL / MEDEVAC FORM', pageW / 2, 42, 15, true, brand, 'center');
+            txt(`${meta.companyName || 'RigMed'}  |  Rig: ${meta.rig}  |  Well: ${meta.well}`, pageW / 2, 60, 9.5, false, [0.3, 0.36, 0.45], 'center');
+            line(margin, 78, pageW - margin, 78, brand, 1.5);
+
+            // Patient Information Box
+            let y = 94;
+            rect(margin, y, cw, 74, [0.97, 0.98, 0.99], [0.75, 0.8, 0.85]);
+            txt('PATIENT INFORMATION', margin + 10, y + 16, 9, true, brand);
+            txt(`Patient Name:  ${p.name || '-'}`, margin + 10, y + 36, 10, true);
+            txt(`Position / Company:  ${p.position || '-'}`, margin + cw / 2, y + 36, 10, false);
+            txt(`Date & Time of Visit:  ${p.timeDay || '-'}`, margin + 10, y + 56, 10, false);
+            txt(`Origin Site:  ${meta.rig} (${meta.well})`, margin + cw / 2, y + 56, 10, false);
+
+            // Vital Signs Box (only shows recorded values)
+            y += 90;
+            const v = p.vitals || {};
+            rect(margin, y, cw, 56, [1, 1, 1], [0.75, 0.8, 0.85]);
+            txt('VITAL SIGNS RECORDED AT CLINIC', margin + 10, y + 16, 9, true, brand);
+            const vItems = [
+                `BP: ${v.bp || '___/___'} mmHg`,
+                `HR: ${v.hr || '___'} bpm`,
+                `Temp: ${v.temp || '___'} C`,
+                `SpO2: ${v.spo2 || '___'} %`,
+                `RBS: ${v.rbs || '___'} mg/dL`
+            ];
+            const vW = (cw - 20) / 5;
+            vItems.forEach((item, i) => txt(item, margin + 10 + i * vW, y + 40, 8.5, true));
+
+            // Diagnosis & Clinical Reason
+            y += 72;
+            rect(margin, y, cw, 76, [1, 1, 1], [0.75, 0.8, 0.85]);
+            txt('CHIEF COMPLAINT / PROVISIONAL DIAGNOSIS', margin + 10, y + 16, 9, true, brand);
+            wrapCellText(p.complaint || '-', cw - 20, 10, false).slice(0, 3).forEach((ln, idx) => {
+                txt(ln, margin + 10, y + 36 + idx * 14, 10, false);
+            });
+
+            // Interventions / Medications Given
+            y += 92;
+            const ints = Array.isArray(p.interventions) ? p.interventions : [];
+            const boxH = Math.max(96, 36 + ints.length * 16);
+            rect(margin, y, cw, boxH, [1, 1, 1], [0.75, 0.8, 0.85]);
+            txt('FIRST AID & MEDICATIONS ADMINISTERED', margin + 10, y + 16, 9, true, brand);
+            if (ints.length) {
+                ints.forEach((it, idx) => {
+                    txt(`${idx + 1}. ${it.name || '-'}  —  ${formatDosage(it)}`, margin + 10, y + 36 + idx * 16, 9.5, false);
+                });
+            } else {
+                txt('None recorded.', margin + 10, y + 36, 9.5, false, [0.45, 0.5, 0.58]);
+            }
+
+            // Patient Signature
+            y += boxH + 16;
+            rect(margin, y, cw, 64, [0.98, 0.99, 1], [0.75, 0.8, 0.85]);
+            txt('PATIENT ACKNOWLEDGEMENT / SIGNATURE', margin + 10, y + 16, 9, true, brand);
+            if (p.signatureDataUrl) {
+                const reg = regImg(p.signatureDataUrl, p.signatureWidth || 240, p.signatureHeight || 80);
+                if (reg) {
+                    const sc = Math.min(120 / reg.width, 38 / reg.height);
+                    const iw = reg.width * sc, ih = reg.height * sc;
+                    cmds.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(margin + 14).toFixed(2)} ${(pageH - (y + 58)).toFixed(2)} cm ${reg.refName} Do Q`);
+                }
+            }
+            line(margin + 10, y + 58, margin + 200, y + 58, [0.39, 0.45, 0.55], 0.6);
+
+            // Hospital Notes Blank Box
+            y += 80;
+            rect(margin, y, cw, 74, [1, 1, 1], [0.75, 0.8, 0.85]);
+            txt('RECEIVING HOSPITAL / PHYSICIAN FEEDBACK (FOR COMPLETION)', margin + 10, y + 16, 9, true, [0.3, 0.36, 0.45]);
+            txt('Status:  [  ] Fit to Return     [  ] Light Duty     [  ] Off Duty / Admitted', margin + 10, y + 40, 9, false);
+            line(margin + 10, y + 60, pageW - margin - 10, y + 60, [0.8, 0.84, 0.88], 0.6);
+
+            // Signatures Footer
+            const fy = pageH - 76;
+            const sigCols = [
+                { label: 'Referring Medic (Prepared By):', val: meta.preparedBy || '', sigDataUrl: meta.preparedBySig || '', sigW: meta.preparedBySigW || 240, sigH: meta.preparedBySigH || 80 },
+                { label: 'HSE Officer:', val: meta.hseOfficer || '', sigDataUrl: meta.hseOfficerSig || '', sigW: meta.hseOfficerSigW || 240, sigH: meta.hseOfficerSigH || 80 },
+                { label: 'Rig Manager:', val: meta.rigManager || '', sigDataUrl: meta.rigManagerSig || '', sigW: meta.rigManagerSigW || 240, sigH: meta.rigManagerSigH || 80 }
+            ];
+            const sigW = cw / 3;
+            sigCols.forEach((sc, i) => {
+                const sx = margin + i * sigW;
+                txt(sc.label, sx, fy, 8.5, true);
+                if (sc.val) txt(sc.val, sx, fy + 16, 8.5, false);
+                if (sc.sigDataUrl) {
+                    const reg = regImg(sc.sigDataUrl, sc.sigW, sc.sigH);
+                    if (reg) {
+                        const sScale = Math.min(72 / reg.width, 22 / reg.height);
+                        const iw = reg.width * sScale, ih = reg.height * sScale;
+                        cmds.push(`q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(sx + sigW - 22 - iw).toFixed(2)} ${(pageH - (fy + 22)).toFixed(2)} cm ${reg.refName} Do Q`);
+                    }
+                }
+                line(sx, fy + 24, sx + sigW - 22, fy + 24, [0.39, 0.45, 0.55], 0.6);
+            });
+
+            const blob = compileSingleOrMultiPagePdf([cmds.join('\n')], meta, extraImages, pageW, pageH);
+            presentPdf(blob, `${safeFilenamePart(meta.rig)}_Referral_${safeFilenamePart(p.name)}.pdf`);
+        }
+
         // ---------- 18. INIT ----------
         function renderAll() {
             renderMeta();
@@ -4343,7 +4855,17 @@
       </div>
       <div class="divider"></div>
       <div class="field">
-        <label>4. Full Cloud Backup (Admin Only)</label>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <label style="margin:0;">4. Multi-Rig Comparison Dashboard (Admin Only)</label>
+          <button type="button" id="fbRefreshDashBtn" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;">Refresh Dashboard</button>
+        </div>
+        <div id="fbDashGrid" class="fb-dash-grid">
+          <div class="helper-note">Tap Refresh Dashboard to compare all rigs.</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="field">
+        <label>5. Full Cloud Backup (Admin Only)</label>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="helper-note">Download all rigs, patients, medicines, equipment &amp; users in one JSON file.</span>
           <button type="button" id="fbExportAllBtn" class="btn btn-csv btn-sm">Export All Rigs (.json)</button>
@@ -4805,6 +5327,49 @@
       );
     }
   };
+
+  
+  async function refreshAdminDashboard() {
+    const grid = $('fbDashGrid');
+    if (!grid || !isAdminUser) return;
+    grid.innerHTML = '<div class="helper-note">Loading rigs comparison...</div>';
+    try {
+      const rigsSnap = await getDocs(collection(db, 'rigs'));
+      if (rigsSnap.empty) {
+        grid.innerHTML = '<div class="helper-note">No rigs found.</div>';
+        return;
+      }
+      const now = new Date();
+      const curM = now.getMonth(), curY = now.getFullYear();
+      const cards = [];
+      for (const rs of rigsSnap.docs) {
+        const rid = rs.id;
+        const rName = (rs.data() && rs.data().name) || rid;
+        const stSnap = await getDoc(doc(db, 'rigs', rid, 'clinicData', 'state'));
+        const st = stSnap.exists() ? stSnap.data() : {};
+        const pts = Array.isArray(st.patients) ? st.patients : [];
+        const monthPts = pts.filter(p => Number(p.year) === curY && Number(p.month) === curM).length;
+        const meds = Array.isArray(st.medicines) ? st.medicines : [];
+        const eqs = Array.isArray(st.equipment) ? st.equipment : [];
+        const lowCount = [...meds, ...eqs].filter(it => {
+          const s = String(it.qty || '').trim();
+          return /^\d+$/.test(s) && parseInt(s, 10) <= 2;
+        }).length;
+        cards.push(`
+          <div class="fb-dash-card ${lowCount > 0 ? 'warn' : ''}">
+            <h4>${rName}</h4>
+            <div class="fb-dash-stat"><span>Patients (this month)</span><b>${monthPts}</b></div>
+            <div class="fb-dash-stat"><span>Total Patients</span><b>${pts.length}</b></div>
+            <div class="fb-dash-stat"><span>Low / Out (Qty &le; 2)</span><b style="color:${lowCount > 0 ? '#be123c' : '#047857'}">${lowCount}</b></div>
+          </div>
+        `);
+      }
+      grid.innerHTML = cards.join('');
+    } catch (e) {
+      grid.innerHTML = '<div class="helper-note" style="color:#be123c;">Could not load dashboard (check internet).</div>';
+    }
+  }
+  $('fbRefreshDashBtn').onclick = () => refreshAdminDashboard();
 
   $('fbExportAllBtn').onclick = async () => {
     if (!isAdminUser) return;
