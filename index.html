@@ -1136,6 +1136,7 @@
 
         /* Clean Print Stylesheet (Universal Mobile & Arabic PDF fallback) */
         .print-only-header { display: none; }
+        .print-section-title { display: none; }
         @media print {
             body { background: #fff !important; color: #000 !important; font-size: 11px; }
             .app-header, .meta-bar, .toolbar, #patientFormCard, .kpi-grid,
@@ -1172,6 +1173,26 @@
             table.data-table th, table.data-table td { border: 1px solid #334155 !important; padding: 4px 6px !important; }
             .approval-grid { padding: 16px 0 0 !important; border-top: 1px solid #cbd5e1; }
             .approval-grid input { border: none !important; border-bottom: 1px solid #334155 !important; border-radius: 0 !important; padding: 2px 0 !important; }
+
+            .print-section-title { display: none; }
+            body.print-all-mode .tab-panel {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 8px !important;
+                page-break-after: always;
+            }
+            body.print-all-mode .tab-panel:last-of-type {
+                page-break-after: auto;
+            }
+            body.print-all-mode .print-section-title {
+                display: block !important;
+                font-size: 13px;
+                font-weight: 800;
+                color: #0f766e;
+                border-bottom: 1.5px solid #0f766e;
+                padding-bottom: 3px;
+                margin: 6px 0 4px;
+            }
         }
     </style>
 </head>
@@ -1315,6 +1336,7 @@
                 </div>
             </div>
             <div class="field" style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="printAllSections()" title="Print all tabs together (Emergency)">&#128424; Print All</button>
                 <button type="button" id="quickLockBtn" class="btn btn-outline btn-sm hidden" onclick="lockAppNow()" title="Lock app now">&#128274; Lock</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="openSettingsModal()" title="Change Company, Logo, Rig, Well, PIN & Backup">
                     &#9881; Settings &amp; Logo
@@ -1327,6 +1349,7 @@
 
         <!-- ==================== TAB 1: DAILY PATIENTS RECORD ==================== -->
         <section id="tab-patients" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
+            <h3 class="print-section-title">1. Daily Patients Record</h3>
 
             <!-- Add / Edit Patient Form -->
             <div id="patientFormCard" class="card">
@@ -1547,6 +1570,7 @@
 
         <!-- ==================== TAB 2: MONTHLY MEDICINE INVENTORY ==================== -->
         <section id="tab-medicines" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+            <h3 class="print-section-title">2. Monthly Medicine Inventory</h3>
             <!-- KPI Dashboard Cards -->
             <div id="medKpiGrid" class="kpi-grid"></div>
 
@@ -1557,7 +1581,7 @@
                         <option value="all">All items</option>
                         <option value="zero">Out of stock (0)</option>
                         <option value="low">Low stock (1-2)</option>
-                        <option value="exp">Expiring soon (&le; 90 days)</option>
+                        <option value="exp">Expiring soon (&le; 60 days)</option>
                     </select>
                     <select id="medSort" class="select" style="width:auto;" onchange="renderMedicines()" title="Sort order">
                         <option value="default">Sort: Default</option>
@@ -1597,6 +1621,7 @@
 
         <!-- ==================== TAB 3: MEDICAL EQUIPMENT & ITEMS ==================== -->
         <section id="tab-equipment" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+            <h3 class="print-section-title">3. Medical Equipment &amp; Items</h3>
             <!-- KPI Dashboard Cards -->
             <div id="eqKpiGrid" class="kpi-grid"></div>
 
@@ -1607,7 +1632,7 @@
                         <option value="all">All items</option>
                         <option value="zero">Out of stock (0)</option>
                         <option value="low">Low stock (1-2)</option>
-                        <option value="exp">Expiring soon (&le; 90 days)</option>
+                        <option value="exp">Expiring soon (&le; 60 days)</option>
                     </select>
                     <select id="eqSort" class="select" style="width:auto;" onchange="renderEquipment()" title="Sort order">
                         <option value="default">Sort: Default</option>
@@ -3004,6 +3029,30 @@
             window.print();
         }
 
+        function printAllSections() {
+            const meta = loadStore(LS_META, DEFAULT_META);
+            document.getElementById('printTitle').textContent = 'Complete Clinic Report (All Sections)';
+            document.getElementById('printCompany').textContent = meta.companyName || '';
+            document.getElementById('printRig').textContent = `Rig: ${meta.rig}`;
+            document.getElementById('printWell').textContent = `Well: ${meta.well}`;
+            document.getElementById('printPeriod').textContent = `${MONTHS[meta.month]} ${toEnDigits(meta.year)}`;
+            const pLogo = document.getElementById('printLogoImg');
+            if (meta.logoDataUrl) {
+                pLogo.src = meta.logoDataUrl;
+                pLogo.classList.remove('hidden');
+            } else {
+                pLogo.classList.add('hidden');
+            }
+            document.body.classList.add('print-all-mode');
+            const cleanup = () => {
+                document.body.classList.remove('print-all-mode');
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+            window.print();
+            setTimeout(cleanup, 1000);
+        }
+
         // ---------- 9. CONFIRMATION MODAL ----------
         let pendingConfirmAction = null;
         function openConfirmModal(title, message, onConfirm, okLabel = 'Delete') {
@@ -3589,7 +3638,7 @@
             return {
                 isZero: qn === 0,
                 isLow: qn !== null && qn > 0 && qn <= 2,
-                isExpSoon: expDays !== null && expDays <= 90,
+                isExpSoon: expDays !== null && expDays <= 60,
                 expDays,
                 qn
             };
@@ -3662,7 +3711,7 @@
                     <span class="kpi-sub">Qty 1-2</span>
                 </div>
                 <div class="kpi-card kpi-danger" onclick="setInvFilter('${type}','exp')">
-                    <span class="kpi-label">Expiring &le;90d</span>
+                    <span class="kpi-label">Expiring &le;60d</span>
                     <span class="kpi-value num" style="color:var(--danger);">${toEnDigits(expCount)}</span>
                     <span class="kpi-sub">Needs attention</span>
                 </div>
