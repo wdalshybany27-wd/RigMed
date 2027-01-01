@@ -1136,7 +1136,6 @@
 
         /* Clean Print Stylesheet (Universal Mobile & Arabic PDF fallback) */
         .print-only-header { display: none; }
-        .print-section-title { display: none; }
         @media print {
             body { background: #fff !important; color: #000 !important; font-size: 11px; }
             .app-header, .meta-bar, .toolbar, #patientFormCard, .kpi-grid,
@@ -1173,26 +1172,6 @@
             table.data-table th, table.data-table td { border: 1px solid #334155 !important; padding: 4px 6px !important; }
             .approval-grid { padding: 16px 0 0 !important; border-top: 1px solid #cbd5e1; }
             .approval-grid input { border: none !important; border-bottom: 1px solid #334155 !important; border-radius: 0 !important; padding: 2px 0 !important; }
-
-            .print-section-title { display: none; }
-            body.print-all-mode .tab-panel {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 8px !important;
-                page-break-after: always;
-            }
-            body.print-all-mode .tab-panel:last-of-type {
-                page-break-after: auto;
-            }
-            body.print-all-mode .print-section-title {
-                display: block !important;
-                font-size: 13px;
-                font-weight: 800;
-                color: #0f766e;
-                border-bottom: 1.5px solid #0f766e;
-                padding-bottom: 3px;
-                margin: 6px 0 4px;
-            }
         }
     </style>
 </head>
@@ -1336,7 +1315,6 @@
                 </div>
             </div>
             <div class="field" style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="printAllSections()" title="Print all tabs together (Emergency)">&#128424; Print All</button>
                 <button type="button" id="quickLockBtn" class="btn btn-outline btn-sm hidden" onclick="lockAppNow()" title="Lock app now">&#128274; Lock</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="openSettingsModal()" title="Change Company, Logo, Rig, Well, PIN & Backup">
                     &#9881; Settings &amp; Logo
@@ -1349,7 +1327,6 @@
 
         <!-- ==================== TAB 1: DAILY PATIENTS RECORD ==================== -->
         <section id="tab-patients" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
-            <h3 class="print-section-title">1. Daily Patients Record</h3>
 
             <!-- Add / Edit Patient Form -->
             <div id="patientFormCard" class="card">
@@ -1570,7 +1547,6 @@
 
         <!-- ==================== TAB 2: MONTHLY MEDICINE INVENTORY ==================== -->
         <section id="tab-medicines" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
-            <h3 class="print-section-title">2. Monthly Medicine Inventory</h3>
             <!-- KPI Dashboard Cards -->
             <div id="medKpiGrid" class="kpi-grid"></div>
 
@@ -1580,7 +1556,7 @@
                     <select id="medFilter" class="select" style="width:auto;" onchange="renderMedicines()">
                         <option value="all">All items</option>
                         <option value="zero">Out of stock (0)</option>
-                        <option value="low">Low stock (1-2)</option>
+                        <option value="low">Low stock (1-3)</option>
                         <option value="exp">Expiring soon (&le; 60 days)</option>
                     </select>
                     <select id="medSort" class="select" style="width:auto;" onchange="renderMedicines()" title="Sort order">
@@ -1594,7 +1570,7 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('medicine')">+ Add Medicine</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
-                    <button type="button" class="btn btn-warn btn-sm" onclick="generateRestockOrderPDF()" title="Order Request PDF for Out-of-Stock (0) &amp; Low-Stock (1-2) items">Order PDF</button>
+                    <button type="button" class="btn btn-warn btn-sm" onclick="generateRestockOrderPDF('medicine')" title="Order Request PDF for Out-of-Stock (0) &amp; Low-Stock (1-3) medicines">Order PDF</button>
                     <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('medicine')">PDF</button>
                 </div>
             </div>
@@ -1621,7 +1597,6 @@
 
         <!-- ==================== TAB 3: MEDICAL EQUIPMENT & ITEMS ==================== -->
         <section id="tab-equipment" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
-            <h3 class="print-section-title">3. Medical Equipment &amp; Items</h3>
             <!-- KPI Dashboard Cards -->
             <div id="eqKpiGrid" class="kpi-grid"></div>
 
@@ -1631,7 +1606,7 @@
                     <select id="eqFilter" class="select" style="width:auto;" onchange="renderEquipment()">
                         <option value="all">All items</option>
                         <option value="zero">Out of stock (0)</option>
-                        <option value="low">Low stock (1-2)</option>
+                        <option value="low">Low stock (1-3)</option>
                         <option value="exp">Expiring soon (&le; 60 days)</option>
                     </select>
                     <select id="eqSort" class="select" style="width:auto;" onchange="renderEquipment()" title="Sort order">
@@ -1645,7 +1620,7 @@
                 <div class="toolbar-right">
                     <button type="button" class="btn btn-primary btn-sm" onclick="openItemModal('equipment')">+ Add Item</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="printCurrentTab()">Print</button>
-                    <button type="button" class="btn btn-warn btn-sm" onclick="generateRestockOrderPDF()" title="Order Request PDF for Out-of-Stock (0) &amp; Low-Stock (1-2) items">Order PDF</button>
+                    <button type="button" class="btn btn-warn btn-sm" onclick="generateRestockOrderPDF('equipment')" title="Order Request PDF for Out-of-Stock (0) &amp; Low-Stock (1-3) equipment &amp; supplies">Order PDF</button>
                     <button type="button" class="btn btn-pdf" onclick="generateInventoryPDF('equipment')">PDF</button>
                 </div>
             </div>
@@ -3029,30 +3004,6 @@
             window.print();
         }
 
-        function printAllSections() {
-            const meta = loadStore(LS_META, DEFAULT_META);
-            document.getElementById('printTitle').textContent = 'Complete Clinic Report (All Sections)';
-            document.getElementById('printCompany').textContent = meta.companyName || '';
-            document.getElementById('printRig').textContent = `Rig: ${meta.rig}`;
-            document.getElementById('printWell').textContent = `Well: ${meta.well}`;
-            document.getElementById('printPeriod').textContent = `${MONTHS[meta.month]} ${toEnDigits(meta.year)}`;
-            const pLogo = document.getElementById('printLogoImg');
-            if (meta.logoDataUrl) {
-                pLogo.src = meta.logoDataUrl;
-                pLogo.classList.remove('hidden');
-            } else {
-                pLogo.classList.add('hidden');
-            }
-            document.body.classList.add('print-all-mode');
-            const cleanup = () => {
-                document.body.classList.remove('print-all-mode');
-                window.removeEventListener('afterprint', cleanup);
-            };
-            window.addEventListener('afterprint', cleanup);
-            window.print();
-            setTimeout(cleanup, 1000);
-        }
-
         // ---------- 9. CONFIRMATION MODAL ----------
         let pendingConfirmAction = null;
         function openConfirmModal(title, message, onConfirm, okLabel = 'Delete') {
@@ -3632,13 +3583,17 @@
             return /^\d+$/.test(s) ? parseInt(s, 10) : null;
         }
 
+        // Constants for Inventory & Alerts
+        const LOW_STOCK_LIMIT = 3;
+        const EXPIRING_SOON_DAYS = 60;
+
         function getItemStatus(item) {
             const qn = getQtyNum(item.qty);
             const expDays = parseExpiryDays(item.expired);
             return {
                 isZero: qn === 0,
-                isLow: qn !== null && qn > 0 && qn <= 2,
-                isExpSoon: expDays !== null && expDays <= 60,
+                isLow: qn !== null && qn > 0 && qn <= LOW_STOCK_LIMIT,
+                isExpSoon: expDays !== null && expDays <= EXPIRING_SOON_DAYS,
                 expDays,
                 qn
             };
@@ -3708,10 +3663,10 @@
                 <div class="kpi-card kpi-warn" onclick="setInvFilter('${type}','low')">
                     <span class="kpi-label">Low Stock</span>
                     <span class="kpi-value num" style="color:var(--warn);">${toEnDigits(lowCount)}</span>
-                    <span class="kpi-sub">Qty 1-2</span>
+                    <span class="kpi-sub">Qty 1-${LOW_STOCK_LIMIT}</span>
                 </div>
                 <div class="kpi-card kpi-danger" onclick="setInvFilter('${type}','exp')">
-                    <span class="kpi-label">Expiring &le;60d</span>
+                    <span class="kpi-label">Expiring &le;${EXPIRING_SOON_DAYS}d</span>
                     <span class="kpi-value num" style="color:var(--danger);">${toEnDigits(expCount)}</span>
                     <span class="kpi-sub">Needs attention</span>
                 </div>
@@ -4453,18 +4408,18 @@
             presentPdf(blob, `${safeFilenamePart(meta.rig)}_Executive_Summary_${MONTHS[meta.month]}_${meta.year}.pdf`);
         }
 
-        function generateRestockOrderPDF() {
+        function generateRestockOrderPDF(section = 'medicine') {
             const meta = loadStore(LS_META, DEFAULT_META);
-            const meds = loadStore(LS_MEDICINES, DEFAULT_MEDICINES);
-            const eqs = loadStore(LS_EQUIPMENT, DEFAULT_EQUIPMENT);
+            const isMed = section === 'medicine';
+            const items = loadStore(isMed ? LS_MEDICINES : LS_EQUIPMENT, isMed ? DEFAULT_MEDICINES : DEFAULT_EQUIPMENT);
             const needed = [];
-            const collect = (arr, cat) => arr.forEach(item => {
+
+            items.forEach(item => {
                 const qn = getQtyNum(item.qty);
-                // Strictly Out of Stock (0) or Low Stock (1-2) ONLY — no expiring items
-                if (qn !== null && qn <= 2) {
+                // Strictly Out of Stock (0) or Low Stock (1 to LOW_STOCK_LIMIT) ONLY — no expiring items
+                if (qn !== null && qn <= LOW_STOCK_LIMIT) {
                     needed.push([
                         String(needed.length + 1),
-                        cat,
                         item.name || '',
                         String(item.qty || '0'),
                         item.remarks || '',
@@ -4472,26 +4427,32 @@
                     ]);
                 }
             });
-            collect(meds, 'Medicine');
-            collect(eqs, 'Equipment');
 
-            const rows = needed.length ? needed : [['-', '-', 'No out-of-stock (0) or low-stock (1-2) items found.', '-', '-', '-']];
+            const title = isMed
+                ? 'Medicine Restock Order Request'
+                : 'Equipment & Supplies Restock Order Request';
+            const emptyMsg = isMed
+                ? `No out-of-stock (0) or low-stock (1-${LOW_STOCK_LIMIT}) medicines found.`
+                : `No out-of-stock (0) or low-stock (1-${LOW_STOCK_LIMIT}) equipment or supplies found.`;
+
+            const rows = needed.length ? needed : [['-', emptyMsg, '-', '-', '-']];
             const blob = buildPdfDocument({
                 landscape: false,
-                title: 'Medical Stock Replenishment Order Request',
+                title,
                 meta,
                 fontSize: 8.5,
                 columns: [
-                    { header: 'Sr', width: 6, align: 'center' },
-                    { header: 'Category', width: 14, align: 'center' },
-                    { header: 'Item Name', width: 42 },
-                    { header: 'Current Qty', width: 12, align: 'center', bold: true },
-                    { header: 'Unit', width: 12, align: 'center' },
-                    { header: 'Requested Qty', width: 14, align: 'center' }
+                    { header: 'Sr', width: 7, align: 'center' },
+                    { header: isMed ? 'Medicine Name' : 'Equipment / Supply Name', width: 49 },
+                    { header: 'Current Qty', width: 14, align: 'center', bold: true },
+                    { header: 'Unit', width: 14, align: 'center' },
+                    { header: 'Requested Qty', width: 16, align: 'center' }
                 ],
                 rows
             });
-            presentPdf(blob, `${safeFilenamePart(meta.rig)}_Order_Request_${MONTHS[meta.month]}_${meta.year}.pdf`);
+
+            const fileSuffix = isMed ? 'Medicine_Order_Request' : 'Equipment_Order_Request';
+            presentPdf(blob, `${safeFilenamePart(meta.rig)}_${fileSuffix}_${MONTHS[meta.month]}_${meta.year}.pdf`);
         }
 
         function generateReferralPDF(patientId) {
@@ -5395,14 +5356,14 @@
         const eqs = Array.isArray(st.equipment) ? st.equipment : [];
         const lowCount = [...meds, ...eqs].filter(it => {
           const s = String(it.qty || '').trim();
-          return /^\d+$/.test(s) && parseInt(s, 10) <= 2;
+          return /^\d+$/.test(s) && parseInt(s, 10) <= LOW_STOCK_LIMIT;
         }).length;
         cards.push(`
           <div class="fb-dash-card ${lowCount > 0 ? 'warn' : ''}">
             <h4>${rName}</h4>
             <div class="fb-dash-stat"><span>Patients (this month)</span><b>${monthPts}</b></div>
             <div class="fb-dash-stat"><span>Total Patients</span><b>${pts.length}</b></div>
-            <div class="fb-dash-stat"><span>Low / Out (Qty &le; 2)</span><b style="color:${lowCount > 0 ? '#be123c' : '#047857'}">${lowCount}</b></div>
+            <div class="fb-dash-stat"><span>Low / Out (Qty &le; ${LOW_STOCK_LIMIT})</span><b style="color:${lowCount > 0 ? '#be123c' : '#047857'}">${lowCount}</b></div>
           </div>
         `);
       }
